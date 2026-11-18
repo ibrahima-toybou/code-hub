@@ -1,0 +1,1896 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Code Hub</title>
+<meta name="description" content="Mon programme d'informatique vers la L2/L3 : une mission de 15 minutes par jour, révisions espacées, leçons, code Python exécuté dans la page et projets.">
+<meta name="theme-color" content="#0a1322" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta property="og:title" content="Code Hub">
+<meta property="og:description" content="Mon programme d'informatique vers la L2/L3 : une mission de 15 minutes par jour, révisions espacées, leçons, code Python exécuté dans la page et projets.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Code Hub">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&display=swap">
+<style>
+/* Layout concept: a terminal on a circuit board. Night-blue ground with a faint PCB grid,
+   neon-green signal for progress, one station per subject on the "circuit" to L2/L3.
+   Shell = sticky header, one reading column, bottom tab bar on phones. */
+:root {
+  --bg: #0a1322;
+  --grid: rgba(120, 160, 220, .055);
+  --surface: #0f1b2e;
+  --surface-2: #15243b;
+  --line: #22344f;
+  --ink: #dbe6f4;
+  --ink-2: #8da2bd;
+  --signal: #3df5a0;
+  --signal-ink: #04170e;
+  --signal-soft: rgba(61, 245, 160, .12);
+  --flame: #ffb547;
+  --flame-soft: rgba(255, 181, 71, .14);
+  --bad: #ff7272;
+  --bad-soft: rgba(255, 114, 114, .13);
+  --s-py: #5cc8ff;
+  --s-math: #c79bff;
+  --s-cpu: #ffb547;
+  --s-sys: #3df5a0;
+  --s-net: #ff7fae;
+  --s-bdd: #eee26a;
+  --f-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --f-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --r: 10px;
+  --col: 760px;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --bg: #edf2f8; --grid: rgba(30, 60, 110, .06); --surface: #ffffff; --surface-2: #e4ebf4; --line: #c8d5e4;
+    --ink: #0e1a2b; --ink-2: #4a5d75; --signal: #08844f; --signal-ink: #ffffff; --signal-soft: rgba(8, 132, 79, .1);
+    --flame: #b46a00; --flame-soft: rgba(180, 106, 0, .12); --bad: #c2362f; --bad-soft: rgba(194, 54, 47, .1);
+    --s-py: #0a78b0; --s-math: #7a3fc9; --s-cpu: #b46a00; --s-sys: #08844f; --s-net: #c23a6c; --s-bdd: #857400;
+    color-scheme: light;
+  }
+}
+:root[data-theme="light"] {
+  --bg: #edf2f8; --grid: rgba(30, 60, 110, .06); --surface: #ffffff; --surface-2: #e4ebf4; --line: #c8d5e4;
+  --ink: #0e1a2b; --ink-2: #4a5d75; --signal: #08844f; --signal-ink: #ffffff; --signal-soft: rgba(8, 132, 79, .1);
+  --flame: #b46a00; --flame-soft: rgba(180, 106, 0, .12); --bad: #c2362f; --bad-soft: rgba(194, 54, 47, .1);
+  --s-py: #0a78b0; --s-math: #7a3fc9; --s-cpu: #b46a00; --s-sys: #08844f; --s-net: #c23a6c; --s-bdd: #857400;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  background-color: var(--bg);
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 28px 28px;
+  color: var(--ink); font-family: var(--f-body); font-size: 17px; line-height: 1.55; -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3 { font-family: var(--f-mono); font-weight: 600; line-height: 1.2; margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+h1 { font-size: clamp(1.5rem, 1.15rem + 1.6vw, 2.1rem); }
+h2 { font-size: 1.15rem; }
+h3 { font-size: 1rem; }
+p { margin: 0; }
+a { color: var(--signal); }
+code { font-family: var(--f-mono); font-size: .88em; background: var(--surface-2); padding: 1px 5px; border-radius: 4px; }
+pre { font-family: var(--f-mono); font-size: .86rem; line-height: 1.5; background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; margin: 8px 0 0; overflow-x: auto; white-space: pre; }
+pre code { background: none; padding: 0; }
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; border-radius: 4px; }
+.ic { width: 1.1em; height: 1.1em; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex: none; vertical-align: -0.18em; }
+.muted { color: var(--ink-2); }
+.small { font-size: .88rem; }
+.label { font-family: var(--f-mono); font-size: .74rem; letter-spacing: .09em; text-transform: uppercase; color: var(--ink-2); font-weight: 500; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+/* ---------- shell ---------- */
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--surface); }
+.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: var(--surface); border-bottom: 1px solid var(--line); }
+.top-in { max-width: 1080px; margin: 0 auto; display: flex; align-items: center; gap: 16px; padding-block: 10px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.brand { font-family: var(--f-mono); font-weight: 600; color: var(--ink); text-decoration: none; white-space: nowrap; font-size: 1rem; }
+.brand b { color: var(--signal); font-weight: 600; }
+.cursor { display: inline-block; width: .55em; height: 1.05em; background: var(--signal); vertical-align: -0.17em; margin-left: 2px; animation: blink 1.1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+.nav { display: flex; gap: 2px; margin-left: 6px; }
+.nav a { display: flex; align-items: center; gap: 7px; padding: 7px 11px; border-radius: 7px; text-decoration: none; color: var(--ink-2); font-weight: 600; font-size: .92rem; position: relative; }
+.nav a:hover { background: var(--surface-2); color: var(--ink); }
+.nav a[aria-current="page"] { color: var(--signal); background: var(--signal-soft); }
+.badge { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--signal); color: var(--signal-ink); font-family: var(--f-mono); font-size: .68rem; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; line-height: 1; }
+.stats { margin-left: auto; display: flex; align-items: center; gap: 6px; }
+.stat { display: inline-flex; align-items: center; gap: 5px; padding: 5px 9px; border-radius: 999px; background: var(--surface-2); font-family: var(--f-mono); font-weight: 500; font-size: .84rem; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--ink); text-decoration: none; }
+.stat.flame { color: var(--flame); }
+.stat.flame.off { color: var(--ink-2); }
+.stat.joker.off { color: var(--ink-2); opacity: .7; }
+a.stat:hover { color: var(--signal); }
+.wrap { max-width: var(--col); margin: 0 auto; padding-block: 26px 64px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 24px; }
+.wrap > * { min-width: 0; }
+.tabbar { display: none; }
+@media (max-width: 900px) {
+  .nav { display: none; }
+  .tabbar { display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: var(--surface); border-top: 1px solid var(--line);
+    padding-bottom: env(safe-area-inset-bottom, 0px); padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
+  .tabbar a { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 2px 7px; font-size: .68rem; font-weight: 600; color: var(--ink-2); text-decoration: none; position: relative; }
+  .tabbar a .ic { width: 22px; height: 22px; }
+  .tabbar a[aria-current="page"] { color: var(--signal); }
+  .tabbar .badge { position: absolute; top: 3px; left: 56%; }
+  .wrap { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+}
+@media (max-width: 420px) { .stat .txt { display: none; } .top-in { gap: 10px; } }
+
+/* ---------- generic ---------- */
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 20px; min-width: 0; }
+.card > * { min-width: 0; }
+.stack { display: grid; gap: 12px; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid transparent; background: var(--signal); color: var(--signal-ink); padding: 9px 16px; border-radius: 8px; font-weight: 600; text-decoration: none; font-size: .94rem; line-height: 1.2; }
+.btn:hover { filter: brightness(1.08); }
+.btn.ghost { background: transparent; color: var(--ink); border-color: var(--line); }
+.btn.ghost:hover { background: var(--surface-2); filter: none; }
+.btn.soft { background: var(--signal-soft); color: var(--signal); }
+.btn.small { padding: 6px 12px; font-size: .86rem; }
+.btn:disabled { opacity: .45; cursor: default; filter: none; }
+.chip { display: inline-flex; align-items: center; gap: 6px; font-family: var(--f-mono); font-size: .74rem; font-weight: 500; letter-spacing: .04em; padding: 2px 8px; border-radius: 5px; color: var(--sc, var(--signal)); background: color-mix(in srgb, var(--sc, var(--signal)) 14%, transparent); white-space: nowrap; }
+.chip::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.s-py { --sc: var(--s-py); } .s-math { --sc: var(--s-math); } .s-cpu { --sc: var(--s-cpu); }
+.s-sys { --sc: var(--s-sys); } .s-net { --sc: var(--s-net); } .s-bdd { --sc: var(--s-bdd); }
+.back { text-decoration: none; font-weight: 600; color: var(--ink-2); font-size: .9rem; display: inline-flex; align-items: center; gap: 6px; }
+.back:hover { color: var(--signal); }
+.toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 16px); background: var(--ink); color: var(--bg); padding: 9px 16px; border-radius: 8px; font-family: var(--f-mono); font-weight: 600; font-size: .9rem; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 50; white-space: nowrap; }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+@media (max-width: 900px) { .toast { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); } }
+.note { padding: 12px 14px; border-radius: 8px; background: var(--surface-2); font-size: .93rem; color: var(--ink-2); }
+.note b { color: var(--ink); }
+
+/* ---------- today ---------- */
+.hero { display: grid; grid-template-columns: 1fr auto; gap: 18px; align-items: center; }
+.hero .lead { margin-top: 6px; color: var(--ink-2); }
+.ring { position: relative; width: 104px; height: 104px; }
+.ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.ring circle { fill: none; stroke-width: 9; }
+.ring .bg { stroke: var(--surface-2); }
+.ring .fg { stroke: var(--signal); stroke-linecap: round; transition: stroke-dashoffset .6s; }
+.ring .lbl { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; line-height: 1.1; }
+.ring .lbl b { font-family: var(--f-mono); font-size: 1.35rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.ring .lbl span { font-family: var(--f-mono); font-size: .66rem; color: var(--ink-2); letter-spacing: .06em; text-transform: uppercase; }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.step { display: grid; grid-template-columns: 38px 1fr auto; gap: 14px; align-items: center; padding: 14px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); }
+.step .box { width: 34px; height: 34px; border-radius: 7px; border: 1.5px solid var(--line); display: grid; place-items: center; font-family: var(--f-mono); font-weight: 600; color: var(--ink-2); background: var(--bg); }
+.step.done { border-color: color-mix(in srgb, var(--signal) 40%, var(--line)); }
+.step.done .box { background: var(--signal); border-color: var(--signal); color: var(--signal-ink); }
+.step.opt .box { border-style: dashed; }
+.step .what { min-width: 0; display: grid; gap: 3px; }
+.step .what b { font-weight: 600; }
+.step .what .muted { font-size: .88rem; }
+@media (max-width: 540px) { .step { grid-template-columns: 34px 1fr; } .step .go { grid-column: 2; justify-self: start; } .ring { width: 84px; height: 84px; } .ring .lbl b { font-size: 1.1rem; } }
+.done-banner { display: flex; gap: 12px; align-items: center; padding: 14px 16px; border-radius: var(--r); background: var(--signal-soft); color: var(--ink); }
+.done-banner .ic { color: var(--signal); width: 26px; height: 26px; }
+.more { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+.more button { text-align: left; display: grid; gap: 3px; padding: 14px; border-radius: var(--r); border: 1px solid var(--line); background: var(--surface); }
+.more button:hover { border-color: var(--signal); }
+.more button b { font-weight: 600; }
+.more button span { font-size: .86rem; color: var(--ink-2); }
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 12px; }
+.week .d { display: grid; justify-items: center; gap: 6px; }
+.week .dot { width: 30px; height: 30px; border-radius: 7px; border: 1.5px solid var(--line); display: grid; place-items: center; }
+.week .dot .ic { width: 16px; height: 16px; stroke-width: 2.4; }
+.week .full .dot { background: var(--signal); border-color: var(--signal); color: var(--signal-ink); }
+.week .part .dot { border-color: var(--signal); color: var(--signal); }
+.week .joker .dot { border-color: var(--flame); color: var(--flame); background: var(--flame-soft); }
+.week .miss .dot { opacity: .45; }
+.week .today .dot { box-shadow: 0 0 0 3px var(--signal-soft); }
+.week .wd { font-family: var(--f-mono); font-size: .7rem; color: var(--ink-2); text-transform: uppercase; }
+.big { font-family: var(--f-mono); font-size: 2rem; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
+
+/* ---------- circuit ---------- */
+.circuit { position: relative; display: grid; grid-template-columns: repeat(6, 1fr); padding-top: 4px; }
+.circuit::before { content: ""; position: absolute; top: 24px; left: 8%; right: 8%; height: 3px; background: var(--line); border-radius: 2px; }
+.station { position: relative; display: grid; justify-items: center; gap: 5px; text-decoration: none; color: var(--ink); }
+.station svg { width: 46px; height: 46px; transform: rotate(-90deg); position: relative; }
+.station .pad { fill: var(--bg); stroke: var(--line); stroke-width: 4; }
+.station .arc { fill: none; stroke: var(--sc); stroke-width: 4; stroke-linecap: round; }
+.station.full .pad { fill: var(--sc); }
+.station .nm { font-family: var(--f-mono); font-size: .72rem; font-weight: 500; }
+.station .ct { font-family: var(--f-mono); font-size: .68rem; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+@media (max-width: 420px) { .station svg { width: 38px; height: 38px; } .circuit::before { top: 20px; } .station .nm { font-size: .64rem; } }
+.lrow { display: grid; grid-template-columns: 26px 1fr auto; gap: 12px; align-items: center; padding: 11px 6px; border-top: 1px solid var(--line); text-decoration: none; color: var(--ink); }
+.lrow:hover { background: var(--surface-2); }
+.lrow .st { width: 22px; height: 22px; border-radius: 6px; border: 1.5px solid var(--line); display: grid; place-items: center; }
+.lrow .st.ok { background: var(--sc); border-color: var(--sc); color: var(--bg); }
+.lrow .st .ic { width: 14px; height: 14px; stroke-width: 3; }
+.lrow .t { min-width: 0; }
+.lrow .t b { display: block; font-weight: 600; }
+.lrow .t span { font-size: .85rem; color: var(--ink-2); }
+.lrow .meta { font-family: var(--f-mono); font-size: .76rem; color: var(--ink-2); white-space: nowrap; }
+.subject { display: grid; gap: 4px; }
+.subject h2 { display: flex; align-items: center; gap: 10px; }
+.subject h2 .chip { font-size: .7rem; }
+.road { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.road li { display: grid; grid-template-columns: 22px 1fr; gap: 10px; align-items: start; font-size: .94rem; }
+.road .mk { font-family: var(--f-mono); font-weight: 600; text-align: center; }
+.road .ok { color: var(--signal); }
+.road .wip { color: var(--flame); }
+.road .todo { color: var(--ink-2); }
+.road li.todo-row { color: var(--ink-2); }
+.mile { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; align-items: baseline; }
+.mile .dd { font-family: var(--f-mono); font-size: .82rem; color: var(--flame); white-space: nowrap; }
+
+/* ---------- lesson ---------- */
+.lesson-head { display: grid; gap: 10px; }
+.goal { padding: 12px 14px; border-left: 3px solid var(--sc, var(--signal)); background: var(--surface); border-radius: 0 8px 8px 0; }
+.prose { display: grid; gap: 12px; max-width: 66ch; }
+.prose em { font-style: normal; color: var(--sc, var(--signal)); font-weight: 600; }
+.prose strong { font-weight: 600; }
+.sec { display: grid; gap: 10px; }
+.traps { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.traps li { display: grid; grid-template-columns: 22px 1fr; gap: 8px; font-size: .95rem; }
+.traps li::before { content: "!"; font-family: var(--f-mono); font-weight: 600; color: var(--bad); text-align: center; border: 1.5px solid var(--bad); border-radius: 5px; height: 20px; line-height: 17px; font-size: .78rem; margin-top: 2px; }
+.tip { padding: 12px 14px; border-radius: 8px; background: var(--signal-soft); font-size: .95rem; }
+.tip b { color: var(--signal); font-family: var(--f-mono); font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; margin-right: 6px; }
+.rules { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.rules li { display: grid; grid-template-columns: 22px 1fr; gap: 8px; font-size: .95rem; }
+.rules li::before { content: "›"; font-family: var(--f-mono); font-weight: 600; color: var(--signal); text-align: center; }
+.solo { border: 1px dashed var(--line); border-radius: var(--r); padding: 16px; display: grid; gap: 10px; }
+.solo ol { margin: 0; padding-left: 20px; display: grid; gap: 8px; font-size: .95rem; }
+.exbox { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 20px; display: grid; gap: 14px; }
+.exbox > * { min-width: 0; }
+.prog { display: flex; gap: 5px; }
+.prog i { flex: 1; height: 5px; border-radius: 3px; background: var(--surface-2); }
+.prog i.ok { background: var(--signal); }
+.prog i.ko { background: var(--bad); }
+.prog i.cur { background: var(--ink-2); }
+.q { font-size: 1.08rem; font-weight: 600; line-height: 1.45; }
+.q pre { font-weight: 400; }
+.opts { display: grid; gap: 8px; }
+.opt { text-align: left; padding: 11px 14px; border-radius: 8px; border: 1.5px solid var(--line); background: var(--bg); font-weight: 500; }
+.opt:hover:not(:disabled) { border-color: var(--signal); }
+.opt.ok { border-color: var(--signal); background: var(--signal-soft); }
+.opt.ko { border-color: var(--bad); background: var(--bad-soft); }
+.opt:disabled { cursor: default; }
+.field { width: 100%; padding: 11px 13px; border-radius: 8px; border: 1.5px solid var(--line); background: var(--bg); font-family: var(--f-mono); font-size: 1rem; }
+.field:focus { border-color: var(--signal); outline: none; }
+.field.ok { border-color: var(--signal); }
+.field.ko { border-color: var(--bad); }
+.fb { padding: 12px 14px; border-radius: 8px; display: grid; gap: 4px; font-size: .95rem; }
+.fb.ok { background: var(--signal-soft); }
+.fb.ok > b:first-child { color: var(--signal); }
+.fb.ko { background: var(--bad-soft); }
+.fb.ko > b:first-child { color: var(--bad); }
+.result { text-align: center; display: grid; gap: 10px; justify-items: center; padding: 8px 0; }
+.result .score { font-family: var(--f-mono); font-size: 2.6rem; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
+
+/* ---------- code ---------- */
+.editor { width: 100%; min-height: 190px; resize: vertical; padding: 12px 14px; border-radius: 8px; border: 1.5px solid var(--line); background: var(--bg); font-family: var(--f-mono); font-size: .9rem; line-height: 1.55; tab-size: 4; white-space: pre; overflow-x: auto; }
+.editor:focus { border-color: var(--signal); outline: none; }
+.inputs { width: 100%; min-height: 44px; resize: vertical; padding: 8px 12px; border-radius: 8px; border: 1.5px solid var(--line); background: var(--bg); font-family: var(--f-mono); font-size: .86rem; }
+.console { font-family: var(--f-mono); font-size: .85rem; background: #050a12; color: #cfe3d8; border-radius: 8px; padding: 12px 14px; white-space: pre-wrap; overflow-wrap: anywhere; min-height: 44px; }
+:root[data-theme="light"] .console { background: #0e1a2b; }
+.console .err { color: #ff9a9a; }
+.console .sys { color: #7f93ad; }
+.tests { display: grid; gap: 8px; }
+.test { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; display: grid; gap: 6px; font-size: .88rem; }
+.test.ok { border-color: color-mix(in srgb, var(--signal) 50%, var(--line)); }
+.test.ko { border-color: color-mix(in srgb, var(--bad) 60%, var(--line)); }
+.test .th { display: flex; gap: 8px; align-items: center; font-family: var(--f-mono); font-weight: 600; font-size: .8rem; }
+.test.ok .th { color: var(--signal); }
+.test.ko .th { color: var(--bad); }
+.test .cmp { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.test .cmp pre { margin: 0; font-size: .8rem; padding: 8px 10px; }
+@media (max-width: 540px) { .test .cmp { grid-template-columns: 1fr; } }
+.ttable { width: 100%; border-collapse: collapse; font-size: .86rem; }
+.ttable th { text-align: left; font-family: var(--f-mono); font-size: .7rem; letter-spacing: .07em; text-transform: uppercase; color: var(--ink-2); padding: 8px 10px; border-bottom: 1px solid var(--line); }
+.ttable td { padding: 8px 10px; border-bottom: 1px solid var(--line); font-family: var(--f-mono); vertical-align: top; white-space: pre; }
+.twrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+
+/* ---------- review ---------- */
+.flash { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 24px; display: grid; gap: 16px; min-height: 260px; align-content: start; }
+.flash .front { font-size: 1.2rem; font-weight: 600; line-height: 1.4; }
+.flash .backside { padding-top: 14px; border-top: 1px dashed var(--line); font-family: var(--f-mono); font-size: 1rem; color: var(--signal); white-space: pre-wrap; }
+.grades { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.grade { padding: 11px 6px; border-radius: 8px; border: 1.5px solid var(--line); background: var(--bg); font-weight: 600; display: grid; gap: 2px; justify-items: center; }
+.grade span { font-size: .74rem; font-weight: 400; color: var(--ink-2); }
+.grade.g0:hover { border-color: var(--bad); color: var(--bad); }
+.grade.g1:hover { border-color: var(--flame); color: var(--flame); }
+.grade.g2:hover { border-color: var(--signal); color: var(--signal); }
+
+/* ---------- fiches / settings ---------- */
+.qa { display: grid; gap: 0; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--surface); }
+.qa div { padding: 10px 14px; border-top: 1px solid var(--line); display: grid; gap: 2px; font-size: .93rem; }
+.qa div:first-child { border-top: none; }
+.qa b { font-weight: 600; }
+.qa span { font-family: var(--f-mono); font-size: .85rem; color: var(--sc, var(--signal)); white-space: pre-wrap; }
+details.fold { border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); }
+details.fold > summary { cursor: pointer; list-style: none; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; font-family: var(--f-mono); font-weight: 600; }
+details.fold > summary::-webkit-details-marker { display: none; }
+details.fold > summary .ic { transition: transform .2s; color: var(--ink-2); }
+details.fold[open] > summary .ic { transform: rotate(90deg); }
+details.fold .fold-body { padding: 0 16px 16px; display: grid; gap: 14px; }
+.seg { display: inline-flex; background: var(--surface-2); padding: 4px; border-radius: 9px; gap: 2px; }
+.seg button { border: none; background: transparent; padding: 7px 14px; border-radius: 7px; font-family: var(--f-mono); font-weight: 500; font-size: .9rem; color: var(--ink-2); }
+.seg button[aria-pressed="true"] { background: var(--surface); color: var(--signal); box-shadow: 0 1px 2px rgba(0,0,0,.25); }
+.confirm { padding: 12px 14px; border-radius: 8px; background: var(--bad-soft); display: grid; gap: 10px; }
+.empty { text-align: center; padding: 28px 16px; color: var(--ink-2); display: grid; gap: 12px; justify-items: center; }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="#aujourdhui" aria-label="Code Hub, aujourd'hui"><b>&gt;</b> code_hub<span class="cursor" aria-hidden="true"></span></a>
+    <nav class="nav" id="nav" aria-label="Sections"></nav>
+    <div class="stats">
+      <span class="stat flame off" id="st-streak" title="Jours d'affilée"></span>
+      <span class="stat joker" id="st-joker" title="Joker de la semaine"></span>
+      <span class="stat" id="st-xp" title="XP aujourd'hui / objectif"></span>
+      <a class="stat" href="#reglages" aria-label="Réglages"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></a>
+    </div>
+  </div>
+</header>
+<main id="main" class="wrap" tabindex="-1"></main>
+<nav class="tabbar" id="tabbar" aria-label="Sections"></nav>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* Contenu de Code Hub : leçons, projets, cartes de départ, feuille de route. */
+window.CH = window.CH || {};
+
+CH.subjects = [
+  { id: "py",   name: "Python",       long: "Programmation" },
+  { id: "math", name: "Maths",        long: "Maths pour l'informatique" },
+  { id: "cpu",  name: "Ordinateur",   long: "Fonctionnement de l'ordinateur" },
+  { id: "sys",  name: "Linux",        long: "Linux et systèmes" },
+  { id: "net",  name: "Réseaux",      long: "Réseaux" },
+  { id: "bdd",  name: "Données",      long: "Bases de données" }
+];
+
+CH.lessons = [
+/* ------------------------------------------------------------ 1 */
+{
+  id: "py-for", s: "py", title: "Répéter avec for", min: 10,
+  goal: "Répéter une action un nombre précis de fois et parcourir une suite de nombres.",
+  body: [
+    "Une boucle répète un bloc de code. La boucle <code>for</code> sert quand on sait combien de fois répéter : <code>for i in range(5):</code> exécute le bloc 5 fois, avec <code>i</code> qui vaut 0, puis 1, 2, 3 et 4.",
+    "<code>range</code> a trois formes. <code>range(n)</code> va de 0 à n − 1. <code>range(a, b)</code> va de a à b − 1. <code>range(a, b, pas)</code> avance de <em>pas</em> en <em>pas</em>, et le pas peut être négatif. La borne de fin n'est jamais incluse.",
+    "Comme pour <code>if</code>, la ligne se termine par <code>:</code> et le bloc répété est indenté. Ce qui n'est plus indenté s'exécute une seule fois, après la boucle.",
+    "<code>for</code> parcourt aussi les caractères d'un texte : <code>for lettre in \"abc\":</code> donne a, puis b, puis c."
+  ],
+  code: "for i in range(1, 4):\n    print(\"Tour\", i)\nprint(\"Fini\")",
+  traps: [
+    "<code>range(1, 10)</code> s'arrête à 9, pas à 10.",
+    "Un <code>print</code> mal indenté se retrouve hors de la boucle et ne s'affiche qu'une fois.",
+    "<code>for i in 5:</code> provoque une erreur : il faut <code>range(5)</code>."
+  ],
+  tip: "Pour aller de 1 à n inclus, écris <code>range(1, n + 1)</code>.",
+  exs: [
+    { t: "mcq", q: "Combien de fois s'affiche « ok » ?<pre>for i in range(4):\n    print(\"ok\")</pre>", o: ["3", "4", "5"], a: 1, why: "range(4) donne 0, 1, 2, 3 : quatre tours." },
+    { t: "mcq", q: "Quels nombres donne <code>range(2, 6)</code> ?", o: ["2, 3, 4, 5, 6", "2, 3, 4, 5", "3, 4, 5, 6"], a: 1, why: "On part de 2 et on s'arrête avant 6." },
+    { t: "type", q: "Quel est le dernier nombre affiché ?<pre>for i in range(0, 10, 3):\n    print(i)</pre>", a: ["9"], why: "On avance de 3 en 3 : 0, 3, 6, 9. Le suivant, 12, dépasse la borne." },
+    { t: "code", title: "Table de multiplication",
+      q: "Demande un entier n, puis affiche sa table de 1 à 10 au format <code>7 x 1 = 7</code>.",
+      starter: "n = int(input(\"Quelle table ? \"))\n",
+      tests: [
+        { in: ["7"], out: "7 x 1 = 7\n7 x 2 = 14\n7 x 3 = 21\n7 x 4 = 28\n7 x 5 = 35\n7 x 6 = 42\n7 x 7 = 49\n7 x 8 = 56\n7 x 9 = 63\n7 x 10 = 70" },
+        { in: ["2"], out: "2 x 1 = 2\n2 x 2 = 4\n2 x 3 = 6\n2 x 4 = 8\n2 x 5 = 10\n2 x 6 = 12\n2 x 7 = 14\n2 x 8 = 16\n2 x 9 = 18\n2 x 10 = 20" }
+      ],
+      hint: "Fais varier i de 1 à 10 avec range(1, 11), et utilise un f-string : f\"{n} x {i} = {n * i}\".",
+      sol: "n = int(input(\"Quelle table ? \"))\nfor i in range(1, 11):\n    print(f\"{n} x {i} = {n * i}\")" },
+    { t: "code", title: "Compte à rebours",
+      q: "Demande un entier n, affiche n, n − 1, … jusqu'à 1 (un nombre par ligne), puis <code>Décollage !</code>",
+      starter: "n = int(input(\"Départ : \"))\n",
+      tests: [
+        { in: ["3"], out: "3\n2\n1\nDécollage !" },
+        { in: ["1"], out: "1\nDécollage !" }
+      ],
+      hint: "range accepte un pas négatif : range(n, 0, -1) descend de n jusqu'à 1.",
+      sol: "n = int(input(\"Départ : \"))\nfor i in range(n, 0, -1):\n    print(i)\nprint(\"Décollage !\")" }
+  ],
+  cards: [
+    { q: "Que donne range(5) ?", a: "0, 1, 2, 3, 4 : cinq nombres, la fin n'est pas incluse." },
+    { q: "Comment parcourir de 1 à n inclus ?", a: "for i in range(1, n + 1):" },
+    { q: "À quoi sert le 3e argument de range(a, b, pas) ?", a: "C'est le pas : de combien on avance à chaque tour. Il peut être négatif." }
+  ]
+},
+/* ------------------------------------------------------------ 2 */
+{
+  id: "math-ensembles-1", s: "math", title: "Ensembles : les bases", min: 10,
+  goal: "Lire et utiliser ∈, ⊂, ∪ et ∩, et faire le lien avec la logique.",
+  body: [
+    "Un ensemble est une collection d'objets distincts, sans ordre : {1, 2, 3} = {3, 1, 2}, et {1, 1, 2} = {1, 2}. On écrit x ∈ A quand x appartient à A, et x ∉ A sinon.",
+    "A ⊂ B (A est inclus dans B) veut dire que tout élément de A est aussi dans B. En logique : ∀x, x ∈ A ⇒ x ∈ B. L'ensemble vide ∅ est inclus dans tous les ensembles.",
+    "L'<strong>union</strong> A ∪ B contient les éléments qui sont dans A <em>ou</em> dans B. L'<strong>intersection</strong> A ∩ B contient ceux qui sont dans A <em>et</em> dans B. Tu retrouves le OU et le ET de la logique.",
+    "Pour prouver que deux ensembles sont égaux, on montre A ⊂ B puis B ⊂ A : c'est la double inclusion."
+  ],
+  pre: "A = {1, 2, 3, 4}     B = {3, 4, 5}\n\nA ∪ B = {1, 2, 3, 4, 5}\nA ∩ B = {3, 4}\n2 ∈ A        2 ∉ B\n{3, 4} ⊂ A",
+  traps: [
+    "∈ relie un élément à un ensemble, ⊂ relie deux ensembles : on écrit 3 ∈ A mais {3} ⊂ A.",
+    "Dans une union, un élément commun n'apparaît qu'une fois."
+  ],
+  tip: "∪ a la forme d'un U, comme « Union » : c'est le OU. ∩ est le U retourné : c'est le ET.",
+  exs: [
+    { t: "set", q: "A = {1, 2, 3, 4, 5} et B = {4, 5, 6}. Écris A ∩ B.", a: [4, 5], why: "Seuls 4 et 5 sont à la fois dans A et dans B." },
+    { t: "set", q: "Avec les mêmes ensembles, écris A ∪ B.", a: [1, 2, 3, 4, 5, 6], why: "On réunit tout, sans répéter 4 et 5." },
+    { t: "mcq", q: "A = {1, 2, 3, 4, 5} et C = {2, 4}. Est-ce que C ⊂ A ?", o: ["Vrai", "Faux"], a: 0, why: "2 et 4 sont tous les deux dans A." },
+    { t: "mcq", q: "C = {2, 4}. Quelle écriture est correcte ?", o: ["4 ∈ C", "4 ⊂ C", "{4} ∈ C"], a: 0, why: "4 est un élément de C. Pour l'ensemble {4}, on écrirait {4} ⊂ C." },
+    { t: "set", q: "B = {4, 5, 6} et C = {2, 4}. Écris B ∩ C.", a: [4], why: "4 est le seul élément commun." },
+    { t: "mcq", q: "Si A ⊂ B, que vaut A ∩ B ?", o: ["A", "B", "∅"], a: 0, why: "Tous les éléments de A sont déjà dans B, donc ce qui est commun aux deux, c'est A." }
+  ],
+  cards: [
+    { q: "Que contient A ∪ B ?", a: "Les éléments qui sont dans A OU dans B." },
+    { q: "Que contient A ∩ B ?", a: "Les éléments qui sont dans A ET dans B." },
+    { q: "Différence entre ∈ et ⊂ ?", a: "∈ : un élément appartient à un ensemble. ⊂ : un ensemble est inclus dans un autre." },
+    { q: "Comment prouver que A = B ?", a: "Montrer A ⊂ B puis B ⊂ A (double inclusion)." }
+  ]
+},
+/* ------------------------------------------------------------ 3 */
+{
+  id: "net-ip", s: "net", title: "L'adresse IPv4", min: 12,
+  goal: "Comprendre une adresse IPv4, le rôle du masque et de la passerelle.",
+  body: [
+    "Sur un réseau, chaque machine a une adresse IP qui l'identifie, comme une adresse postale. En IPv4, elle s'écrit avec 4 nombres séparés par des points : 192.168.1.10.",
+    "Chaque nombre est un octet (8 bits), donc il va de 0 à 255. Une adresse IPv4 fait 32 bits au total, ce qui donne environ 4,3 milliards d'adresses (2³²).",
+    "Une adresse a deux parties : la <strong>partie réseau</strong>, commune à toutes les machines d'un même réseau, et la <strong>partie machine</strong>, propre à chacune. Le <strong>masque</strong> indique la frontière : avec 255.255.255.0, les 3 premiers octets forment la partie réseau. On l'écrit aussi /24, car il a 24 bits à 1.",
+    "Deux machines sont sur le même réseau si leurs parties réseau sont identiques. Pour joindre une autre machine hors du réseau, par exemple sur Internet, une machine passe par la <strong>passerelle</strong>, souvent ta box."
+  ],
+  pre: "Adresse : 192.168.1.10\nMasque  : 255.255.255.0   (/24)\nRéseau  : 192.168.1.0\nMachine : .10\n\nEn binaire :\n11000000.10101000.00000001.00001010",
+  traps: [
+    "192.168.1.300 n'est pas une adresse valide : 300 dépasse 255.",
+    "Avec un masque /24, 192.168.1.5 et 192.168.2.5 sont sur deux réseaux différents."
+  ],
+  tip: "Les adresses qui commencent par 10, 192.168 ou 172.16 à 172.31 sont <strong>privées</strong> : elles ne servent qu'à l'intérieur d'un réseau local.",
+  exs: [
+    { t: "mcq", q: "Laquelle est une adresse IPv4 valide ?", o: ["192.168.1.256", "10.0.0.1", "172.16.1"], a: 1, why: "256 dépasse 255, et 172.16.1 n'a que 3 nombres." },
+    { t: "type", q: "Combien de bits contient une adresse IPv4 ?", a: ["32"], why: "4 octets de 8 bits : 4 × 8 = 32." },
+    { t: "mcq", q: "Avec le masque 255.255.255.0, les adresses 192.168.1.20 et 192.168.1.75 sont-elles sur le même réseau ?", o: ["Oui", "Non"], a: 0, why: "Les 3 premiers octets (192.168.1) sont identiques." },
+    { t: "mcq", q: "Avec le même masque, 192.168.1.20 et 192.168.2.20 sont-elles sur le même réseau ?", o: ["Oui", "Non"], a: 1, why: "Le 3e octet diffère (1 et 2), donc les parties réseau sont différentes." },
+    { t: "type", q: "Écris 10 en binaire sur 8 bits.", a: ["00001010"], why: "10 = 8 + 2, soit 1010, complété à gauche par des 0." },
+    { t: "type", q: "Quel masque correspond à /24 ?", a: ["255.255.255.0"], why: "24 bits à 1, soit trois octets 11111111 (255) puis un octet 0." }
+  ],
+  solo: {
+    title: "Tes propres adresses",
+    steps: [
+      "Sous Windows, ouvre l'invite de commandes (<code>Windows + R</code>, tape <code>cmd</code>) et lance <code>ipconfig</code>. Pour ta connexion active, repère l'adresse IPv4, le masque et la passerelle par défaut.",
+      "Dans Ubuntu, lance <code>ip a</code> et repère l'adresse après <code>inet</code> (pas 127.0.0.1). Compare avec Windows : VirtualBox crée souvent un petit réseau à part pour la machine virtuelle, d'où une adresse différente.",
+      "Dans Ubuntu, lance <code>ping -c 4 8.8.8.8</code> puis <code>ping -c 4 google.com</code>. Le second doit d'abord transformer le nom en adresse IP : c'est le travail du DNS."
+    ]
+  },
+  cards: [
+    { q: "Valeur maximale d'un nombre dans une adresse IPv4 ?", a: "255, car c'est un octet (8 bits)." },
+    { q: "À quoi sert le masque de sous-réseau ?", a: "À séparer la partie réseau de la partie machine d'une adresse." },
+    { q: "Que veut dire /24 ?", a: "Les 24 premiers bits sont la partie réseau : masque 255.255.255.0." },
+    { q: "Rôle de la passerelle ?", a: "Faire sortir les paquets du réseau local (c'est souvent la box)." }
+  ]
+},
+/* ------------------------------------------------------------ 4 */
+{
+  id: "py-while", s: "py", title: "Répéter avec while", min: 12,
+  goal: "Répéter tant qu'une condition est vraie, et éviter les boucles infinies.",
+  body: [
+    "<code>while condition:</code> répète le bloc tant que la condition est vraie. On l'utilise quand on ne sait pas à l'avance combien de tours il faudra.",
+    "La condition est testée avant chaque tour. Si elle est fausse dès le départ, le bloc ne s'exécute jamais.",
+    "Il faut que quelque chose dans la boucle finisse par rendre la condition fausse. Sinon, la boucle ne s'arrête jamais : c'est une <strong>boucle infinie</strong>. Ici, le site arrête ton programme au bout de 2 secondes.",
+    "Usage typique : redemander une saisie tant qu'elle n'est pas valide."
+  ],
+  code: "n = 1\nwhile n < 100:\n    n = n * 2\nprint(n)",
+  traps: [
+    "Oublier de modifier la variable testée crée une boucle infinie.",
+    "<code>while n < 100</code> et <code>while n <= 100</code> ne s'arrêtent pas au même moment."
+  ],
+  tip: "<code>for</code> quand tu connais le nombre de tours, <code>while</code> quand tu attends qu'une condition change.",
+  exs: [
+    { t: "mcq", q: "Qu'affiche ce code ?<pre>n = 10\nwhile n > 0:\n    n = n - 3\nprint(n)</pre>", o: ["-2", "1", "0"], a: 0, why: "n vaut 10, 7, 4, 1, puis -2 : la condition devient fausse et on affiche -2." },
+    { t: "mcq", q: "Que se passe-t-il ?<pre>x = 5\nwhile x > 0:\n    print(x)</pre>", o: ["Il affiche 5, 4, 3, 2, 1", "Il affiche 5 une seule fois", "Il ne s'arrête jamais"], a: 2, why: "x n'est jamais modifié : la condition reste vraie pour toujours." },
+    { t: "type", q: "Combien de fois le bloc s'exécute-t-il ?<pre>i = 0\nwhile i < 3:\n    i = i + 1</pre>", a: ["3"], why: "i passe de 0 à 1, 2 puis 3. À 3, la condition est fausse." },
+    { t: "code", title: "Saisie valide",
+      q: "Demande un âge. Tant qu'il est négatif, redemande-le. Puis affiche <code>Âge enregistré : X</code>.",
+      starter: "age = int(input(\"Âge : \"))\n",
+      tests: [
+        { in: ["25"], out: "Âge enregistré : 25" },
+        { in: ["-3", "-1", "40"], out: "Âge enregistré : 40" }
+      ],
+      hint: "La condition de la boucle est age < 0. Dans la boucle, redemande l'âge et range-le à nouveau dans age.",
+      sol: "age = int(input(\"Âge : \"))\nwhile age < 0:\n    age = int(input(\"Âge invalide, recommence : \"))\nprint(f\"Âge enregistré : {age}\")" },
+    { t: "code", title: "Nombre de chiffres",
+      q: "Demande un entier strictement positif et affiche son nombre de chiffres. Astuce : <code>n // 10</code> enlève le dernier chiffre (1234 // 10 donne 123).",
+      starter: "n = int(input(\"Nombre : \"))\n",
+      tests: [
+        { in: ["12345"], out: "5" },
+        { in: ["7"], out: "1" },
+        { in: ["1000"], out: "4" }
+      ],
+      hint: "Crée un compteur à 0. Tant que n > 0, enlève un chiffre avec n = n // 10 et ajoute 1 au compteur.",
+      sol: "n = int(input(\"Nombre : \"))\nc = 0\nwhile n > 0:\n    n = n // 10\n    c = c + 1\nprint(c)" }
+  ],
+  cards: [
+    { q: "Quand utiliser while plutôt que for ?", a: "Quand on ne sait pas à l'avance combien de tours il faudra." },
+    { q: "Qu'est-ce qu'une boucle infinie ?", a: "Une boucle dont la condition ne devient jamais fausse." },
+    { q: "Que fait n // 10 ?", a: "Une division entière par 10 : elle enlève le dernier chiffre (1234 // 10 = 123)." }
+  ]
+},
+/* ------------------------------------------------------------ 5 */
+{
+  id: "cpu-portes", s: "cpu", title: "Les portes logiques", min: 10,
+  goal: "Connaître les portes NON, ET, OU, XOR et voir comment elles additionnent.",
+  body: [
+    "Un processeur est fait de portes logiques : de minuscules circuits qui reçoivent des bits et en renvoient un. Ce sont le NON, le ET et le OU de ta séance de logique, avec 1 pour vrai et 0 pour faux.",
+    "NON (NOT) inverse le bit. ET (AND) donne 1 seulement si les deux entrées valent 1. OU (OR) donne 1 si au moins une entrée vaut 1.",
+    "Le OU exclusif (XOR) donne 1 si les deux entrées sont <em>différentes</em>. C'est la porte de l'addition : en binaire, 1 + 1 = 10. Le bit de droite (0) est donné par XOR, et la retenue (1) par ET. Ce circuit s'appelle un demi-additionneur.",
+    "En assemblant des milliards de portes, on construit des additionneurs, de la mémoire, puis un processeur entier."
+  ],
+  pre: "A B | ET  OU  XOR\n0 0 |  0   0   0\n0 1 |  0   1   1\n1 0 |  0   1   1\n1 1 |  1   1   0\n\nDemi-additionneur :\nsomme   = A XOR B\nretenue = A ET B",
+  traps: [
+    "Le OU logique n'est pas le « ou bien » du français : 1 OU 1 vaut 1. Le « ou bien », c'est XOR.",
+    "NON (A ET B) n'est pas (NON A) ET (NON B) : pense aux lois de De Morgan."
+  ],
+  tip: "XOR répond à la question « les deux bits sont-ils différents ? ».",
+  exs: [
+    { t: "type", q: "Combien vaut 1 ET 0 ?", a: ["0"], why: "ET ne donne 1 que si les deux entrées valent 1." },
+    { t: "type", q: "Combien vaut 1 OU 0 ?", a: ["1"], why: "Au moins une entrée vaut 1." },
+    { t: "type", q: "Combien vaut 1 XOR 1 ?", a: ["0"], why: "Les deux bits sont identiques, donc XOR donne 0." },
+    { t: "type", q: "Combien vaut NON (1 ET 1) ?", a: ["0"], why: "1 ET 1 vaut 1, et NON 1 vaut 0." },
+    { t: "mcq", q: "Dans un demi-additionneur, quelle porte donne la retenue ?", o: ["ET", "OU", "XOR"], a: 0, why: "Il n'y a une retenue que si les deux bits valent 1 : c'est ET." },
+    { t: "code", title: "Demi-additionneur",
+      q: "Demande deux bits a et b (0 ou 1). Affiche <code>somme = S, retenue = R</code> en utilisant les opérateurs Python <code>^</code> (XOR) et <code>&amp;</code> (ET).",
+      starter: "a = int(input(\"a : \"))\nb = int(input(\"b : \"))\n",
+      tests: [
+        { in: ["1", "1"], out: "somme = 0, retenue = 1" },
+        { in: ["1", "0"], out: "somme = 1, retenue = 0" },
+        { in: ["0", "0"], out: "somme = 0, retenue = 0" }
+      ],
+      hint: "a ^ b donne la somme et a & b donne la retenue. Assemble-les avec un f-string.",
+      sol: "a = int(input(\"a : \"))\nb = int(input(\"b : \"))\nprint(f\"somme = {a ^ b}, retenue = {a & b}\")" }
+  ],
+  cards: [
+    { q: "Quand la porte ET donne-t-elle 1 ?", a: "Seulement si les deux entrées valent 1." },
+    { q: "Que fait la porte XOR ?", a: "Elle donne 1 si les deux entrées sont différentes." },
+    { q: "Comment marche un demi-additionneur ?", a: "somme = A XOR B, retenue = A ET B." }
+  ]
+},
+/* ------------------------------------------------------------ 6 */
+{
+  id: "math-ensembles-2", s: "math", title: "Différence, complémentaire, cardinal", min: 12,
+  goal: "Utiliser A \\ B, le complémentaire, le cardinal et le produit cartésien.",
+  body: [
+    "La <strong>différence</strong> A \\ B (« A privé de B ») contient les éléments de A qui ne sont pas dans B.",
+    "Quand on travaille dans un ensemble de référence E, le <strong>complémentaire</strong> de A (noté Ā) contient les éléments de E qui ne sont pas dans A. C'est le NON de la logique.",
+    "Le <strong>cardinal</strong> |A| est le nombre d'éléments d'un ensemble fini. Formule à retenir : |A ∪ B| = |A| + |B| − |A ∩ B|, car les éléments communs ont été comptés deux fois.",
+    "Le <strong>produit cartésien</strong> A × B contient tous les couples (a, b) avec a ∈ A et b ∈ B. Il a |A| × |B| éléments."
+  ],
+  pre: "E = {1, 2, 3, 4, 5, 6}\nA = {1, 2, 3}      B = {2, 4, 6}\n\nA \\ B = {1, 3}\nĀ     = {4, 5, 6}\n|A ∪ B| = 3 + 3 − 1 = 5\n\nA × {x, y} = {(1,x), (1,y), (2,x),\n              (2,y), (3,x), (3,y)}   → 6 couples",
+  traps: [
+    "A \\ B et B \\ A ne sont pas égaux en général.",
+    "Dans un couple, l'ordre compte : (1, 2) ≠ (2, 1). Dans un ensemble, il ne compte pas."
+  ],
+  tip: "Les lois de De Morgan marchent aussi pour les ensembles : le complémentaire de A ∪ B est Ā ∩ B̄.",
+  exs: [
+    { t: "set", q: "A = {1, 2, 3, 4} et B = {3, 4, 5}. Écris A \\ B.", a: [1, 2], why: "On garde les éléments de A qui ne sont pas dans B." },
+    { t: "set", q: "Avec les mêmes ensembles, écris B \\ A.", a: [5], why: "5 est le seul élément de B absent de A." },
+    { t: "type", q: "Avec les mêmes ensembles, combien vaut |A ∪ B| ?", a: ["5"], why: "|A| + |B| − |A ∩ B| = 4 + 3 − 2 = 5. On le vérifie : A ∪ B = {1, 2, 3, 4, 5}." },
+    { t: "type", q: "Combien d'éléments contient A × B ?", a: ["12"], why: "|A| × |B| = 4 × 3 = 12 couples." },
+    { t: "mcq", q: "E = {1, 2, …, 10} et A = {1, 2, 3, 4}. Combien d'éléments contient le complémentaire de A dans E ?", o: ["4", "6", "10"], a: 1, why: "Il reste 10 − 4 = 6 éléments : 5, 6, 7, 8, 9, 10." },
+    { t: "mcq", q: "Quelle égalité est vraie ?", o: ["complémentaire de (A ∪ B) = Ā ∩ B̄", "complémentaire de (A ∪ B) = Ā ∪ B̄", "complémentaire de (A ∪ B) = A ∩ B"], a: 0, why: "C'est la loi de De Morgan : on échange ∪ et ∩ en passant au complémentaire." }
+  ],
+  cards: [
+    { q: "Que contient A \\ B ?", a: "Les éléments de A qui ne sont pas dans B." },
+    { q: "Formule de |A ∪ B| ?", a: "|A| + |B| − |A ∩ B|" },
+    { q: "Combien d'éléments dans A × B ?", a: "|A| × |B|" },
+    { q: "Couple ou ensemble : où l'ordre compte-t-il ?", a: "Dans un couple : (1, 2) ≠ (2, 1). Pas dans un ensemble." }
+  ]
+},
+/* ------------------------------------------------------------ 7 */
+{
+  id: "sys-chemins", s: "sys", title: "Les chemins Linux", min: 10,
+  goal: "Se repérer dans l'arborescence avec les chemins absolus et relatifs.",
+  body: [
+    "Sous Linux, tous les fichiers sont rangés dans un seul arbre qui part de la racine <code>/</code>. Ton dossier personnel est /home/ubuntu, abrégé <code>~</code>.",
+    "Un <strong>chemin absolu</strong> part de la racine et commence par / : /home/ubuntu/projets/notes.txt. Il marche depuis n'importe quel dossier.",
+    "Un <strong>chemin relatif</strong> part du dossier où tu te trouves (celui que donne <code>pwd</code>) : projets/notes.txt. Deux raccourcis : <code>.</code> est le dossier actuel, <code>..</code> le dossier parent.",
+    "<code>cd</code> seul te ramène dans ~, et <code>cd -</code> revient au dossier précédent."
+  ],
+  pre: "/\n├── etc/\n└── home/\n    └── ubuntu/          ← ~\n        └── projets/\n            └── notes.txt\n\nDepuis /home/ubuntu :\n  cat projets/notes.txt                (relatif)\n  cat /home/ubuntu/projets/notes.txt   (absolu)\n\nDepuis /home/ubuntu/projets :\n  cd ..      → /home/ubuntu\n  cd ../..   → /home",
+  traps: [
+    "<code>cd /projets</code> cherche un dossier projets à la racine, pas dans ton dossier personnel.",
+    "Linux distingue les majuscules : Notes.txt et notes.txt sont deux fichiers différents."
+  ],
+  tip: "Tape le début d'un nom puis la touche Tab : le terminal complète le chemin tout seul.",
+  exs: [
+    { t: "mcq", q: "Lequel est un chemin absolu ?", o: ["projets/notes.txt", "/etc/hosts", "../notes.txt"], a: 1, why: "Il commence par / : il part de la racine." },
+    { t: "type", q: "Tu es dans /home/ubuntu/projets. Dans quel dossier t'amène <code>cd ..</code> ?", a: ["/home/ubuntu"], why: ".. est le dossier parent de projets." },
+    { t: "type", q: "Tu es dans /home/ubuntu/projets. Dans quel dossier t'amène <code>cd ../..</code> ?", a: ["/home"], why: "On remonte deux fois : vers /home/ubuntu, puis vers /home." },
+    { t: "type", q: "Pour l'utilisateur ubuntu, quel chemin absolu représente <code>~</code> ?", a: ["/home/ubuntu", "/home/ubuntu/"], why: "~ est le dossier personnel de l'utilisateur." },
+    { t: "mcq", q: "Tu es dans /home/ubuntu. Quelle commande affiche le fichier /home/ubuntu/projets/notes.txt ?", o: ["cat /projets/notes.txt", "cat projets/notes.txt", "cat ../projets/notes.txt"], a: 1, why: "Le chemin relatif part du dossier actuel, /home/ubuntu." }
+  ],
+  solo: {
+    title: "Promenade dans l'arbre",
+    steps: [
+      "Dans ta machine Ubuntu, lance <code>pwd</code>, puis <code>cd /</code> et <code>ls</code> pour voir la racine.",
+      "Reviens chez toi avec <code>cd</code>, crée des dossiers imbriqués avec <code>mkdir -p essai/a/b</code>, puis entre dans <code>essai/a/b</code>.",
+      "Prédis ce qu'affichera <code>pwd</code> après <code>cd ../..</code>, puis vérifie."
+    ]
+  },
+  cards: [
+    { q: "Qu'est-ce qu'un chemin absolu ?", a: "Un chemin qui part de la racine / et marche depuis n'importe quel dossier." },
+    { q: "Que signifient . et .. ?", a: ". est le dossier actuel, .. le dossier parent." },
+    { q: "Que fait cd tout seul ?", a: "Il ramène dans ton dossier personnel (~)." }
+  ]
+},
+/* ------------------------------------------------------------ 8 */
+{
+  id: "py-accumulateurs", s: "py", title: "Compter et additionner", min: 12,
+  goal: "Calculer une somme, un compte ou une moyenne avec une boucle.",
+  body: [
+    "Beaucoup de programmes parcourent des valeurs pour en tirer un résultat : une somme, un nombre d'éléments, un maximum. La méthode est toujours la même : une variable créée <strong>avant</strong> la boucle, mise à jour <strong>dans</strong> la boucle, affichée <strong>après</strong>.",
+    "Un <strong>accumulateur</strong> part de 0 et ajoute chaque valeur : <code>total = total + x</code>, qu'on écrit aussi <code>total += x</code>.",
+    "Un <strong>compteur</strong> part de 0 et ajoute 1 quand une condition est vraie : <code>if x % 2 == 0: nb += 1</code>.",
+    "Pour une moyenne, on accumule la somme et on divise par le nombre de valeurs à la fin."
+  ],
+  code: "total = 0\nfor i in range(1, 6):\n    total += i\nprint(total)",
+  traps: [
+    "Créer l'accumulateur dans la boucle le remet à 0 à chaque tour.",
+    "Un <code>print</code> placé dans la boucle affiche le résultat à chaque tour au lieu d'une seule fois."
+  ],
+  tip: "Pose-toi trois questions : que vaut ma variable avant ? que devient-elle dans la boucle ? que fais-je après ?",
+  exs: [
+    { t: "mcq", q: "Qu'affiche ce code ?<pre>t = 0\nfor i in range(4):\n    t += i\nprint(t)</pre>", o: ["6", "10", "4"], a: 0, why: "0 + 1 + 2 + 3 = 6." },
+    { t: "mcq", q: "Qu'affiche ce code ?<pre>for i in range(1, 4):\n    s = 0\n    s += i\nprint(s)</pre>", o: ["6", "3", "0"], a: 1, why: "s est remis à 0 à chaque tour, donc il ne garde que la dernière valeur, 3." },
+    { t: "code", title: "Somme de 1 à n",
+      q: "Demande un entier n et affiche la somme 1 + 2 + … + n.",
+      starter: "n = int(input(\"n : \"))\n",
+      tests: [
+        { in: ["4"], out: "10" },
+        { in: ["10"], out: "55" },
+        { in: ["1"], out: "1" }
+      ],
+      hint: "Un accumulateur total = 0 avant la boucle, total += i dans for i in range(1, n + 1).",
+      sol: "n = int(input(\"n : \"))\ntotal = 0\nfor i in range(1, n + 1):\n    total += i\nprint(total)" },
+    { t: "code", title: "Moyenne de notes",
+      q: "Demande d'abord combien de notes il y a, puis chaque note (elle peut avoir une virgule, tapée avec un point). Affiche <code>Moyenne : 12.50</code> avec 2 décimales.",
+      starter: "k = int(input(\"Nombre de notes : \"))\n",
+      tests: [
+        { in: ["3", "10", "12", "15.5"], out: "Moyenne : 12.50" },
+        { in: ["2", "8", "9"], out: "Moyenne : 8.50" }
+      ],
+      hint: "Répète k fois : lis une note avec float(input()) et ajoute-la à un total. À la fin, divise par k et utilise :.2f.",
+      sol: "k = int(input(\"Nombre de notes : \"))\ntotal = 0\nfor i in range(k):\n    total += float(input(\"Note : \"))\nprint(f\"Moyenne : {total / k:.2f}\")" },
+    { t: "code", title: "Multiples de 3",
+      q: "Demande un entier n et affiche combien d'entiers de 1 à n sont multiples de 3.",
+      starter: "n = int(input(\"n : \"))\n",
+      tests: [
+        { in: ["10"], out: "3" },
+        { in: ["3"], out: "1" },
+        { in: ["2"], out: "0" }
+      ],
+      hint: "Un compteur à 0, et pour chaque i de 1 à n : si i % 3 == 0, ajoute 1.",
+      sol: "n = int(input(\"n : \"))\nnb = 0\nfor i in range(1, n + 1):\n    if i % 3 == 0:\n        nb += 1\nprint(nb)" }
+  ],
+  cards: [
+    { q: "Les trois étapes d'un accumulateur ?", a: "Le créer avant la boucle, le mettre à jour dans la boucle, l'afficher après." },
+    { q: "Que veut dire total += x ?", a: "total = total + x" },
+    { q: "Valeur de départ d'un compteur ?", a: "0" }
+  ]
+},
+/* ------------------------------------------------------------ 9 */
+{
+  id: "math-division", s: "math", title: "La division euclidienne", min: 12,
+  goal: "Calculer un quotient et un reste, et les utiliser en Python.",
+  body: [
+    "Faire la division euclidienne de a par b (avec b > 0), c'est trouver deux entiers q (le <strong>quotient</strong>) et r (le <strong>reste</strong>) tels que a = b × q + r avec 0 ≤ r &lt; b. Ces deux nombres sont uniques.",
+    "Exemple : 17 = 5 × 3 + 2, donc le quotient de 17 par 5 est 3 et le reste est 2.",
+    "En Python, <code>a // b</code> donne le quotient et <code>a % b</code> le reste. b divise a exactement quand le reste est nul : c'est le test <code>a % b == 0</code> que tu utilises déjà.",
+    "Le reste sert partout en informatique : savoir si un nombre est pair, convertir des minutes en heures, extraire les chiffres d'un nombre ou écrire un nombre en binaire."
+  ],
+  pre: "17  = 5 × 3 + 2     → 17 // 5 = 3     17 % 5 = 2\n100 = 7 × 14 + 2    → 100 // 7 = 14   100 % 7 = 2\n\n135 minutes :\n135 // 60 = 2 h     135 % 60 = 15 min",
+  traps: [
+    "Le reste est toujours plus petit que le diviseur : 23 = 5 × 3 + 8 n'est pas une division euclidienne, car 8 ≥ 5."
+  ],
+  tip: "Le dernier chiffre d'un nombre n est <code>n % 10</code>, et <code>n // 10</code> l'enlève.",
+  exs: [
+    { t: "type", q: "Quel est le reste de la division de 47 par 6 ?", a: ["5"], why: "47 = 6 × 7 + 5." },
+    { t: "type", q: "Quel est le quotient de 47 par 6 ?", a: ["7"], why: "47 = 6 × 7 + 5." },
+    { t: "mcq", q: "Laquelle est la division euclidienne de 23 par 5 ?", o: ["23 = 5 × 3 + 8", "23 = 5 × 4 + 3", "23 = 5 × 5 − 2"], a: 1, why: "Il faut un reste entre 0 et 4 : seul 3 convient." },
+    { t: "type", q: "Combien vaut <code>2026 % 10</code> ?", a: ["6"], why: "Le reste de la division par 10, c'est le dernier chiffre." },
+    { t: "code", title: "Convertisseur de durée",
+      q: "Demande un nombre de minutes et affiche <code>X h Y min</code>.",
+      starter: "m = int(input(\"Minutes : \"))\n",
+      tests: [
+        { in: ["135"], out: "2 h 15 min" },
+        { in: ["59"], out: "0 h 59 min" },
+        { in: ["600"], out: "10 h 0 min" }
+      ],
+      hint: "Les heures sont m // 60, les minutes restantes m % 60.",
+      sol: "m = int(input(\"Minutes : \"))\nprint(f\"{m // 60} h {m % 60} min\")" },
+    { t: "code", title: "Somme des chiffres",
+      q: "Demande un entier positif et affiche la somme de ses chiffres. Utilise une boucle <code>while</code> avec <code>% 10</code> et <code>// 10</code>.",
+      starter: "n = int(input(\"Nombre : \"))\n",
+      tests: [
+        { in: ["1234"], out: "10" },
+        { in: ["9"], out: "9" },
+        { in: ["505"], out: "10" }
+      ],
+      hint: "Tant que n > 0 : ajoute n % 10 à un total, puis fais n = n // 10.",
+      sol: "n = int(input(\"Nombre : \"))\ntotal = 0\nwhile n > 0:\n    total += n % 10\n    n = n // 10\nprint(total)" }
+  ],
+  cards: [
+    { q: "Division euclidienne de a par b ?", a: "a = b × q + r avec 0 ≤ r < b." },
+    { q: "Quotient et reste en Python ?", a: "a // b donne le quotient, a % b le reste." },
+    { q: "Dernier chiffre d'un nombre n ?", a: "n % 10" }
+  ]
+},
+/* ------------------------------------------------------------ 10 */
+{
+  id: "cpu-ca2", s: "cpu", title: "Les négatifs en binaire (CA2)", min: 12,
+  goal: "Écrire et lire des nombres négatifs en complément à 2, et soustraire en binaire.",
+  body: [
+    "Sur n bits, on représente les nombres négatifs avec le <strong>complément à 2</strong> (CA2). Le bit de gauche indique le signe : 0 pour positif, 1 pour négatif. Sur 8 bits, on va de −128 à 127.",
+    "Pour obtenir −x : écris x en binaire, inverse tous les bits, puis ajoute 1. Méthode rapide à la main : recopie depuis la droite jusqu'au premier 1 inclus, puis inverse le reste.",
+    "Pour lire un octet qui commence par 1, donne au bit de gauche la valeur <strong>−128</strong> et additionne les autres normalement : 11111011 = −128 + 123 = −5.",
+    "L'intérêt : la soustraction devient une addition. A − B = A + CA2(B), en ignorant la retenue qui sort à gauche."
+  ],
+  pre: "5  = 00000101\n     inverser → 11111010\n     ajouter 1 → 11111011 = −5\n\n13 − 5 = 13 + CA2(5)\n  00001101\n+ 11111011\n= 1 00001000 → on ignore le 1 de gauche\n= 00001000 = 8",
+  traps: [
+    "Inverser sans ajouter 1 donne le CA1, pas le CA2.",
+    "127 + 1 sur 8 bits donne 10000000, soit −128 : c'est un dépassement."
+  ],
+  tip: "−1 s'écrit toujours avec que des 1 : 11111111 sur 8 bits.",
+  exs: [
+    { t: "type", q: "Écris −3 en CA2 sur 8 bits.", a: ["11111101"], why: "3 = 00000011, inversé : 11111100, plus 1 : 11111101." },
+    { t: "type", q: "Écris −1 en CA2 sur 8 bits.", a: ["11111111"], why: "1 = 00000001, inversé : 11111110, plus 1 : 11111111." },
+    { t: "type", q: "Que vaut 10000000 en CA2 sur 8 bits ?", a: ["-128"], why: "Seul le bit de gauche est à 1 : il vaut −128." },
+    { t: "type", q: "Que vaut 11111110 en CA2 sur 8 bits ?", a: ["-2"], why: "−128 + 126 = −2." },
+    { t: "mcq", q: "Quelle est la plage d'un octet en CA2 ?", o: ["0 à 255", "−127 à 127", "−128 à 127"], a: 2, why: "Il y a 256 valeurs, de −2⁷ à 2⁷ − 1." },
+    { t: "type", q: "Calcule 7 − 2 en CA2 sur 8 bits. Donne le résultat en binaire sur 8 bits.", a: ["00000101"], why: "7 = 00000111 et −2 = 11111110. La somme donne 1 00000101 : on ignore la retenue, il reste 00000101 = 5." }
+  ],
+  cards: [
+    { q: "Comment calculer −x en CA2 ?", a: "Écrire x en binaire, inverser tous les bits, ajouter 1." },
+    { q: "Plage d'un octet en CA2 ?", a: "De −128 à 127." },
+    { q: "Comment soustraire en CA2 ?", a: "A − B = A + CA2(B), en ignorant la retenue de gauche." }
+  ]
+},
+/* ------------------------------------------------------------ 11 */
+{
+  id: "py-listes", s: "py", title: "Les listes", min: 14,
+  goal: "Ranger plusieurs valeurs dans une liste, y accéder et la parcourir.",
+  body: [
+    "Une liste range plusieurs valeurs dans une seule variable : <code>notes = [12, 15, 9]</code>. Les éléments sont numérotés à partir de 0 : <code>notes[0]</code> vaut 12 et <code>notes[2]</code> vaut 9. <code>notes[-1]</code> donne le dernier.",
+    "<code>len(notes)</code> donne le nombre d'éléments. <code>notes.append(14)</code> ajoute 14 à la fin. <code>notes[1] = 16</code> remplace un élément.",
+    "On parcourt une liste avec <code>for n in notes:</code>, qui donne chaque valeur à tour de rôle. Les accumulateurs servent ici : somme, compteur, maximum.",
+    "Fonctions utiles : <code>sum(notes)</code>, <code>max(notes)</code>, <code>min(notes)</code> et <code>sorted(notes)</code>, qui renvoie une copie triée."
+  ],
+  code: "notes = [12, 15, 9]\nnotes.append(14)\nprint(len(notes))\nprint(notes[0], notes[-1])\nfor n in notes:\n    if n >= 12:\n        print(n, \"validé\")",
+  traps: [
+    "Les indices commencent à 0 : dans une liste de 4 éléments, le dernier est à l'indice 3. <code>notes[4]</code> provoque une <code>IndexError</code>.",
+    "Pour construire une liste dans une boucle, crée-la vide avant : <code>notes = []</code>."
+  ],
+  tip: "Pour un maximum fait à la main, pars du premier élément de la liste, pas de 0 : sinon une liste de nombres négatifs donne un faux résultat.",
+  exs: [
+    { t: "type", q: "<code>l = [4, 8, 15, 16]</code>. Que vaut <code>l[1]</code> ?", a: ["8"], why: "L'indice 0 est 4, l'indice 1 est 8." },
+    { t: "type", q: "Avec la même liste, que vaut <code>l[-1]</code> ?", a: ["16"], why: "L'indice -1 désigne le dernier élément." },
+    { t: "type", q: "Que vaut <code>len([4, 8, 15, 16, 23])</code> ?", a: ["5"], why: "La liste contient 5 éléments." },
+    { t: "mcq", q: "Que fait <code>l.append(5)</code> ?", o: ["Ajoute 5 à la fin de la liste", "Ajoute 5 au début de la liste", "Remplace le 5e élément"], a: 0, why: "append ajoute toujours à la fin." },
+    { t: "code", title: "Au-dessus de la moyenne",
+      q: "Demande k, puis k notes entières, et range-les dans une liste. Affiche <code>Moyenne : 13.00</code> (2 décimales), puis <code>Au-dessus : 2</code>, le nombre de notes strictement supérieures à la moyenne.",
+      starter: "k = int(input(\"Nombre de notes : \"))\nnotes = []\n",
+      tests: [
+        { in: ["4", "10", "12", "14", "16"], out: "Moyenne : 13.00\nAu-dessus : 2" },
+        { in: ["3", "10", "10", "10"], out: "Moyenne : 10.00\nAu-dessus : 0" }
+      ],
+      hint: "Remplis la liste avec append dans une boucle. La moyenne est sum(notes) / k. Ensuite, un second for compte les notes > moyenne.",
+      sol: "k = int(input(\"Nombre de notes : \"))\nnotes = []\nfor i in range(k):\n    notes.append(int(input(\"Note : \")))\nmoy = sum(notes) / k\nprint(f\"Moyenne : {moy:.2f}\")\nnb = 0\nfor n in notes:\n    if n > moy:\n        nb += 1\nprint(f\"Au-dessus : {nb}\")" },
+    { t: "code", title: "Le plus grand, sans max()",
+      q: "Demande k, puis k entiers. Affiche le plus grand <strong>sans utiliser</strong> <code>max</code>. Attention aux nombres négatifs.",
+      starter: "k = int(input(\"Combien ? \"))\n",
+      tests: [
+        { in: ["4", "3", "17", "-2", "9"], out: "17" },
+        { in: ["3", "-5", "-1", "-9"], out: "-1" }
+      ],
+      hint: "Lis le premier nombre et garde-le comme plus grand. Pour les k − 1 suivants, remplace-le si tu trouves plus grand.",
+      sol: "k = int(input(\"Combien ? \"))\ngrand = int(input())\nfor i in range(k - 1):\n    x = int(input())\n    if x > grand:\n        grand = x\nprint(grand)" }
+  ],
+  cards: [
+    { q: "Indice du premier élément d'une liste ?", a: "0" },
+    { q: "Comment obtenir le dernier élément de l ?", a: "l[-1]" },
+    { q: "Ajouter x à la fin de la liste l ?", a: "l.append(x)" },
+    { q: "Nombre d'éléments de la liste l ?", a: "len(l)" }
+  ]
+},
+/* ------------------------------------------------------------ 12 */
+{
+  id: "net-couches", s: "net", title: "Le modèle en couches", min: 12,
+  goal: "Comprendre pourquoi un réseau est découpé en couches et ce que fait chacune.",
+  body: [
+    "Envoyer un message sur un réseau pose plusieurs problèmes à la fois : transporter des bits, trouver la bonne machine, vérifier que tout arrive, comprendre le contenu. On découpe donc le travail en <strong>couches</strong> : chacune règle un problème et s'appuie sur celle du dessous.",
+    "Le modèle <strong>TCP/IP</strong>, celui d'Internet, a 4 couches. <em>Accès réseau</em> : envoyer les bits sur le câble ou le Wi-Fi, vers une machine voisine (adresses MAC). <em>Internet</em> : acheminer les paquets de réseau en réseau jusqu'à la bonne machine (adresses IP). <em>Transport</em> : livrer au bon programme, avec un numéro de port, en mode fiable (TCP) ou rapide (UDP). <em>Application</em> : ce que les programmes se disent (HTTP pour le web, DNS pour les noms).",
+    "Le modèle <strong>OSI</strong> découpe le même travail en 7 couches : physique, liaison, réseau, transport, session, présentation, application. Il sert surtout de vocabulaire : un « problème de couche 3 » est un problème d'adressage IP.",
+    "À l'envoi, chaque couche ajoute son en-tête autour des données : c'est l'<strong>encapsulation</strong>. À la réception, chaque couche retire le sien."
+  ],
+  pre: "Couche TCP/IP   Rôle                   Exemples\nApplication     le contenu échangé     HTTP, DNS\nTransport       le bon programme       TCP, UDP (ports)\nInternet        la bonne machine       IP (adresses IP)\nAccès réseau    le voisin direct       Ethernet, Wi-Fi (MAC)",
+  traps: [
+    "Une adresse MAC désigne une carte réseau sur le réseau local ; une adresse IP sert à joindre une machine à travers plusieurs réseaux.",
+    "TCP garantit que tout arrive dans l'ordre ; UDP est plus rapide mais sans garantie (appels vidéo, jeux en ligne)."
+  ],
+  tip: "Pour retenir les 7 couches OSI dans l'ordre : « <strong>P</strong>our <strong>L</strong>e <strong>R</strong>éseau, <strong>T</strong>out <strong>S</strong>e <strong>P</strong>asse <strong>A</strong>utomatiquement ».",
+  exs: [
+    { t: "mcq", q: "À quelle couche TCP/IP appartient le protocole IP ?", o: ["Application", "Transport", "Internet"], a: 2, why: "La couche Internet achemine les paquets jusqu'à la bonne machine grâce aux adresses IP." },
+    { t: "mcq", q: "Quel protocole transforme google.com en adresse IP ?", o: ["DNS", "TCP", "Ethernet"], a: 0, why: "DNS est l'annuaire d'Internet." },
+    { t: "mcq", q: "Lequel garantit que toutes les données arrivent, dans l'ordre ?", o: ["TCP", "UDP"], a: 0, why: "TCP vérifie et renvoie ce qui manque ; UDP n'en fait rien." },
+    { t: "type", q: "Combien de couches compte le modèle OSI ?", a: ["7"], why: "Physique, liaison, réseau, transport, session, présentation, application." },
+    { t: "mcq", q: "Comment s'appelle l'ajout d'un en-tête par chaque couche à l'envoi ?", o: ["L'encapsulation", "La compression", "Le chiffrement"], a: 0, why: "Chaque couche « emballe » les données de la couche du dessus." },
+    { t: "mcq", q: "Une adresse MAC sert à…", o: ["joindre une machine voisine sur le même réseau local", "joindre une machine n'importe où sur Internet", "identifier un programme sur une machine"], a: 0, why: "La MAC agit à la couche accès réseau. L'IP sert pour Internet et le port pour le programme." }
+  ],
+  cards: [
+    { q: "Les 4 couches de TCP/IP, de haut en bas ?", a: "Application, transport, internet, accès réseau." },
+    { q: "À quoi sert le DNS ?", a: "À traduire un nom (google.com) en adresse IP." },
+    { q: "TCP ou UDP pour un transfert de fichier ?", a: "TCP, car il garantit que tout arrive dans l'ordre." },
+    { q: "Qu'est-ce que l'encapsulation ?", a: "Chaque couche ajoute son en-tête autour des données à l'envoi." }
+  ]
+},
+/* ------------------------------------------------------------ 13 */
+{
+  id: "math-pgcd", s: "math", title: "PGCD et algorithme d'Euclide", min: 12,
+  goal: "Calculer un PGCD avec l'algorithme d'Euclide, à la main puis en Python.",
+  body: [
+    "Le <strong>PGCD</strong> (plus grand commun diviseur) de deux entiers est le plus grand nombre qui les divise tous les deux. PGCD(12, 18) = 6.",
+    "L'algorithme d'Euclide utilise la division euclidienne : PGCD(a, b) = PGCD(b, a % b), et PGCD(a, 0) = a. On remplace le couple (a, b) par (b, reste) jusqu'à obtenir un reste nul. Le dernier reste non nul est le PGCD.",
+    "Si PGCD(a, b) = 1, on dit que a et b sont <strong>premiers entre eux</strong>, comme 8 et 15. Pour simplifier une fraction, on divise le numérateur et le dénominateur par leur PGCD.",
+    "C'est un des plus vieux algorithmes connus (environ 300 avant notre ère), et on l'utilise encore en cryptographie."
+  ],
+  pre: "PGCD(252, 105) :\n252 = 105 × 2 + 42\n105 =  42 × 2 + 21\n 42 =  21 × 2 + 0    → PGCD = 21\n\nVérification : 252 = 21 × 12 et 105 = 21 × 5",
+  traps: [
+    "Ne confonds pas le PGCD avec le PPCM (le plus petit commun multiple) : PPCM(12, 18) = 36.",
+    "Si a < b, la première étape échange simplement les deux nombres : 12 % 18 = 12."
+  ],
+  tip: "Dans le code, garde le reste dans une variable avant de décaler : r = a % b, puis a = b, puis b = r.",
+  exs: [
+    { t: "type", q: "Combien vaut PGCD(12, 18) ?", a: ["6"], why: "6 divise 12 et 18, et aucun nombre plus grand ne divise les deux." },
+    { t: "type", q: "Combien vaut PGCD(48, 36) ?", a: ["12"], why: "48 = 36 × 1 + 12, puis 36 = 12 × 3 + 0." },
+    { t: "mcq", q: "8 et 15 sont-ils premiers entre eux ?", o: ["Oui", "Non"], a: 0, why: "Leurs seuls diviseurs communs : 1. Donc PGCD(8, 15) = 1." },
+    { t: "type", q: "Simplifie la fraction 42/56 (réponds sous la forme a/b).", a: ["3/4"], why: "PGCD(42, 56) = 14, et 42 / 14 = 3, 56 / 14 = 4." },
+    { t: "code", title: "Algorithme d'Euclide",
+      q: "Demande a puis b (entiers positifs) et affiche <code>PGCD = X</code> en appliquant l'algorithme d'Euclide avec une boucle <code>while</code>.",
+      starter: "a = int(input(\"a : \"))\nb = int(input(\"b : \"))\n",
+      tests: [
+        { in: ["252", "105"], out: "PGCD = 21" },
+        { in: ["12", "18"], out: "PGCD = 6" },
+        { in: ["17", "5"], out: "PGCD = 1" },
+        { in: ["7", "7"], out: "PGCD = 7" }
+      ],
+      hint: "Tant que b != 0 : calcule r = a % b, puis a = b, puis b = r. Quand la boucle s'arrête, a est le PGCD.",
+      sol: "a = int(input(\"a : \"))\nb = int(input(\"b : \"))\nwhile b != 0:\n    r = a % b\n    a = b\n    b = r\nprint(f\"PGCD = {a}\")" }
+  ],
+  cards: [
+    { q: "Qu'est-ce que le PGCD de a et b ?", a: "Le plus grand nombre qui divise à la fois a et b." },
+    { q: "Relation clé de l'algorithme d'Euclide ?", a: "PGCD(a, b) = PGCD(b, a % b), et PGCD(a, 0) = a." },
+    { q: "Que veut dire « premiers entre eux » ?", a: "Leur PGCD vaut 1." }
+  ]
+},
+/* ------------------------------------------------------------ 14 */
+{
+  id: "sys-permissions", s: "sys", title: "Les droits sur les fichiers", min: 12,
+  goal: "Lire les droits d'un fichier et les modifier avec chmod.",
+  body: [
+    "Sous Linux, chaque fichier a un propriétaire, un groupe et des droits. <code>ls -l</code> les affiche, par exemple <code>-rwxr-xr-- 1 ubuntu ubuntu 120 nov 18 salut.sh</code>.",
+    "Le premier caractère indique le type : <code>-</code> pour un fichier, <code>d</code> pour un dossier. Viennent ensuite 3 groupes de 3 lettres : pour le propriétaire (u), le groupe (g) et les autres (o). <code>r</code> = lire, <code>w</code> = écrire, <code>x</code> = exécuter, <code>-</code> = droit absent.",
+    "Chaque groupe de 3 droits est un nombre binaire sur 3 bits, donc un chiffre octal : r = 4, w = 2, x = 1. Ainsi rwx = 7, r-x = 5, r-- = 4, et <code>-rwxr-xr--</code> s'écrit 754.",
+    "<code>chmod</code> change les droits : <code>chmod 755 salut.sh</code>, ou <code>chmod u+x salut.sh</code> pour ajouter l'exécution au propriétaire."
+  ],
+  pre: "-  rwx  r-x  r--\n   u    g    o\n   7    5    4      → chmod 754 salut.sh\n\nrwx = 4 + 2 + 1 = 7   (111 en binaire)\nr-x = 4 + 0 + 1 = 5   (101)\nr-- = 4 + 0 + 0 = 4   (100)",
+  traps: [
+    "Sur un dossier, x veut dire « pouvoir y entrer » avec cd.",
+    "<code>chmod 777</code> donne tous les droits à tout le monde : à éviter."
+  ],
+  tip: "C'est le regroupement par 3 bits de ta leçon sur l'octal, appliqué aux droits.",
+  exs: [
+    { t: "type", q: "Quelle est la valeur octale de <code>rw-</code> ?", a: ["6"], why: "4 + 2 + 0 = 6." },
+    { t: "type", q: "Écris en octal les droits de <code>-rw-r--r--</code>.", a: ["644"], why: "rw- = 6, r-- = 4, r-- = 4." },
+    { t: "type", q: "Écris les 9 lettres de droits correspondant à 750.", a: ["rwxr-x---"], why: "7 = rwx, 5 = r-x, 0 = ---." },
+    { t: "mcq", q: "Que fait <code>chmod u+x salut.sh</code> ?", o: ["Il rend le script exécutable par son propriétaire", "Il supprime le script", "Il donne tous les droits à tout le monde"], a: 0, why: "u = propriétaire, + = ajouter, x = exécution." },
+    { t: "mcq", q: "Dans <code>drwxr-xr-x</code>, que signifie le <code>d</code> ?", o: ["C'est un dossier", "Le fichier est supprimable", "Le fichier est désactivé"], a: 0, why: "Le premier caractère donne le type : d pour directory (dossier)." }
+  ],
+  solo: {
+    title: "Rendre un script exécutable",
+    steps: [
+      "Dans Ubuntu, crée un script : <code>echo 'echo Bonjour' > salut.sh</code>, puis regarde ses droits avec <code>ls -l salut.sh</code>.",
+      "Essaie de le lancer avec <code>./salut.sh</code> : Linux refuse, car le droit x manque.",
+      "Ajoute le droit avec <code>chmod u+x salut.sh</code>, vérifie avec <code>ls -l</code>, puis relance <code>./salut.sh</code>."
+    ]
+  },
+  cards: [
+    { q: "Valeurs de r, w et x en octal ?", a: "r = 4, w = 2, x = 1." },
+    { q: "Que veut dire chmod 644 ?", a: "rw- pour le propriétaire, r-- pour le groupe et les autres." },
+    { q: "Rendre un script exécutable par son propriétaire ?", a: "chmod u+x script.sh" }
+  ]
+},
+/* ------------------------------------------------------------ 15 */
+{
+  id: "py-return", s: "py", title: "Fonctions qui renvoient un résultat", min: 12,
+  goal: "Écrire des fonctions qui calculent et renvoient une valeur avec return.",
+  body: [
+    "Ta fonction <code>saluer</code> affichait du texte. Souvent, on veut plutôt qu'une fonction <em>calcule</em> une valeur et la renvoie pour qu'on la réutilise : c'est le rôle de <code>return</code>.",
+    "Avec <code>def carre(x): return x * x</code>, l'instruction <code>y = carre(4)</code> range 16 dans y. <code>return</code> arrête aussi la fonction immédiatement.",
+    "<code>print</code> et <code>return</code> sont différents : print montre une valeur à l'écran, return la donne au reste du programme. Une fonction sans return renvoie <code>None</code>.",
+    "Une fonction peut avoir plusieurs paramètres : <code>def moyenne(a, b): return (a + b) / 2</code>."
+  ],
+  code: "def ttc(prix_ht):\n    return prix_ht * 1.2\n\ntotal = ttc(10) + ttc(5)\nprint(f\"{total:.2f}\")",
+  traps: [
+    "Une fonction qui fait print au lieu de return renvoie None : <code>x = f()</code> ne contient alors rien d'utile.",
+    "Le code placé après un return dans la fonction ne s'exécute jamais."
+  ],
+  tip: "Une bonne fonction calcule et renvoie ; c'est le programme principal qui affiche.",
+  exs: [
+    { t: "mcq", q: "Qu'affiche ce code ?<pre>def f(x):\n    return x + 1\n\nprint(f(f(1)))</pre>", o: ["2", "3", "Rien"], a: 1, why: "f(1) vaut 2, puis f(2) vaut 3." },
+    { t: "mcq", q: "Qu'affiche ce code ?<pre>def g(x):\n    print(x * 2)\n\ny = g(3)\nprint(y)</pre>", o: ["6 puis None", "6 puis 6", "None seulement"], a: 0, why: "g affiche 6 mais ne renvoie rien, donc y vaut None." },
+    { t: "code", title: "Fonction est_pair",
+      q: "Écris une fonction <code>est_pair(n)</code> qui renvoie <code>True</code> si n est pair et <code>False</code> sinon. Le programme demande ensuite un entier et affiche <code>pair</code> ou <code>impair</code> en utilisant ta fonction.",
+      starter: "def est_pair(n):\n    \n\nx = int(input(\"Nombre : \"))\n",
+      tests: [
+        { in: ["4"], out: "pair" },
+        { in: ["7"], out: "impair" },
+        { in: ["0"], out: "pair" }
+      ],
+      hint: "La fonction peut renvoyer directement le résultat du test : return n % 2 == 0. Ensuite : if est_pair(x): …",
+      sol: "def est_pair(n):\n    return n % 2 == 0\n\nx = int(input(\"Nombre : \"))\nif est_pair(x):\n    print(\"pair\")\nelse:\n    print(\"impair\")" },
+    { t: "code", title: "Le maximum de trois",
+      q: "Écris <code>max3(a, b, c)</code> qui renvoie le plus grand des trois nombres, sans utiliser <code>max</code>. Le programme demande 3 entiers et affiche <code>Max : X</code>.",
+      starter: "def max3(a, b, c):\n    \n\n",
+      tests: [
+        { in: ["3", "9", "2"], out: "Max : 9" },
+        { in: ["-1", "-7", "-3"], out: "Max : -1" },
+        { in: ["5", "5", "1"], out: "Max : 5" }
+      ],
+      hint: "Pars de grand = a, puis compare avec b, puis avec c, et renvoie grand.",
+      sol: "def max3(a, b, c):\n    grand = a\n    if b > grand:\n        grand = b\n    if c > grand:\n        grand = c\n    return grand\n\nx = int(input())\ny = int(input())\nz = int(input())\nprint(f\"Max : {max3(x, y, z)}\")" }
+  ],
+  cards: [
+    { q: "Différence entre print et return ?", a: "print affiche à l'écran ; return donne la valeur au reste du programme." },
+    { q: "Que renvoie une fonction sans return ?", a: "None" },
+    { q: "Que se passe-t-il après un return ?", a: "La fonction s'arrête immédiatement." }
+  ]
+},
+/* ------------------------------------------------------------ 16 */
+{
+  id: "bdd-select", s: "bdd", title: "Tables et requêtes SELECT", min: 12,
+  goal: "Comprendre une table et l'interroger avec SELECT, WHERE et ORDER BY.",
+  body: [
+    "Une base de données relationnelle range les informations dans des <strong>tables</strong>. Une table ressemble à un tableau : chaque ligne est un enregistrement (un élève), chaque colonne un attribut (nom, âge, ville).",
+    "Chaque ligne a une <strong>clé primaire</strong> qui l'identifie de façon unique, souvent une colonne <code>id</code>.",
+    "On interroge la base avec le langage <strong>SQL</strong>. SELECT choisit les colonnes, FROM la table, WHERE filtre les lignes : <code>SELECT nom FROM eleves WHERE age >= 18;</code>",
+    "ORDER BY trie le résultat (ASC croissant, DESC décroissant), et <code>*</code> veut dire « toutes les colonnes »."
+  ],
+  pre: "Table eleves\nid | nom   | age | ville\n 1 | Inès  |  19 | Melun\n 2 | Hugo  |  17 | Paris\n 3 | Sami  |  21 | Melun\n\nSELECT nom, age FROM eleves\nWHERE ville = 'Melun'\nORDER BY age DESC;\n\n→ Sami 21\n  Inès 19",
+  traps: [
+    "Le texte s'écrit entre apostrophes en SQL : <code>ville = 'Melun'</code>.",
+    "En SQL, l'égalité s'écrit avec un seul <code>=</code>, contrairement à Python."
+  ],
+  tip: "Lis une requête dans cet ordre : FROM (dans quelle table), WHERE (quelles lignes), SELECT (quelles colonnes), ORDER BY (dans quel ordre).",
+  exs: [
+    { t: "mcq", q: "Avec la table eleves, que renvoie <code>SELECT nom FROM eleves WHERE age &lt; 18;</code> ?", o: ["Hugo", "Inès et Sami", "Personne"], a: 0, why: "Hugo est le seul à avoir moins de 18 ans." },
+    { t: "type", q: "Combien de lignes renvoie <code>SELECT * FROM eleves WHERE ville = 'Melun';</code> ?", a: ["2"], why: "Inès et Sami habitent à Melun." },
+    { t: "mcq", q: "Quel mot-clé filtre les lignes ?", o: ["WHERE", "ORDER BY", "FROM"], a: 0, why: "WHERE garde seulement les lignes qui respectent la condition." },
+    { t: "mcq", q: "À quoi sert une clé primaire ?", o: ["À identifier chaque ligne de façon unique", "À trier la table", "À protéger la table par un mot de passe"], a: 0, why: "Deux lignes ne peuvent pas avoir la même clé primaire." },
+    { t: "type", q: "Écris la requête qui donne les noms de tous les élèves triés par ordre alphabétique.", a: ["select nom from eleves order by nom", "select nom from eleves order by nom asc"], why: "SELECT nom FROM eleves ORDER BY nom; (ASC est l'ordre par défaut)." }
+  ],
+  cards: [
+    { q: "Dans une table, que représentent les lignes et les colonnes ?", a: "Une ligne = un enregistrement, une colonne = un attribut." },
+    { q: "À quoi sert la clé primaire ?", a: "À identifier chaque ligne de façon unique." },
+    { q: "Rôle de SELECT, FROM et WHERE ?", a: "SELECT : les colonnes. FROM : la table. WHERE : le filtre sur les lignes." }
+  ]
+}
+];
+
+/* Projets du dimanche (≈ 30 min) */
+CH.projects = [
+{
+  id: "p-cinema", title: "Calculateur de billet de cinéma", min: 30, after: [],
+  intro: "Un programme qui calcule le prix d'un billet selon l'âge, le statut d'étudiant et le jour de la semaine. Tu as déjà tout ce qu'il faut : input, conditions et f-strings.",
+  rules: [
+    "Le programme demande, dans cet ordre : l'âge, si la personne est étudiante (<code>oui</code> ou <code>non</code>), puis le jour.",
+    "Âge négatif : afficher <code>Âge invalide</code>, sans prix.",
+    "Moins de 14 ans : 6 €. 65 ans et plus : 7 €. Étudiant de 14 à 64 ans : 8 €. Sinon : 12 €.",
+    "Le mercredi, 2 € de réduction sur tous les tarifs.",
+    "Format exact : <code>Prix : 6.00 €</code>"
+  ],
+  starter: "age = int(input(\"Âge : \"))\netudiant = input(\"Étudiant (oui/non) : \")\njour = input(\"Jour : \")\n",
+  tests: [
+    { in: ["10", "non", "lundi"], out: "Prix : 6.00 €" },
+    { in: ["30", "non", "samedi"], out: "Prix : 12.00 €" },
+    { in: ["22", "oui", "mercredi"], out: "Prix : 6.00 €" },
+    { in: ["70", "non", "mercredi"], out: "Prix : 5.00 €" },
+    { in: ["70", "oui", "lundi"], out: "Prix : 7.00 €" },
+    { in: ["10", "non", "mercredi"], out: "Prix : 4.00 €" },
+    { in: ["-3", "non", "lundi"], out: "Âge invalide" },
+    { in: ["22", "Oui", "MERCREDI"], out: "Prix : 6.00 €", bonus: true }
+  ],
+  bonusText: "Bonus : accepte aussi <code>Oui</code>, <code>MERCREDI</code>… (tu connais déjà la méthode qui met un texte en minuscules).",
+  hint: "Calcule d'abord le tarif dans une variable prix avec if / elif / else, en testant les âges avant le statut d'étudiant. Applique ensuite la réduction du mercredi, puis affiche avec :.2f.",
+  sol: "age = int(input(\"Âge : \"))\netudiant = input(\"Étudiant (oui/non) : \").lower()\njour = input(\"Jour : \").lower()\nif age < 0:\n    print(\"Âge invalide\")\nelse:\n    if age < 14:\n        prix = 6\n    elif age >= 65:\n        prix = 7\n    elif etudiant == \"oui\":\n        prix = 8\n    else:\n        prix = 12\n    if jour == \"mercredi\":\n        prix = prix - 2\n    print(f\"Prix : {prix:.2f} €\")"
+},
+{
+  id: "p-binaire", title: "Convertisseur décimal → binaire", min: 30, after: ["py-while", "math-division"],
+  intro: "Ton propre convertisseur, qui applique la méthode des divisions successives par 2 que tu connais déjà sur papier.",
+  rules: [
+    "Le programme demande un entier positif ou nul et affiche son écriture binaire, sans utiliser <code>bin()</code>.",
+    "Méthode : tant que le nombre est positif, le reste de la division par 2 donne un bit (de droite à gauche), et on continue avec le quotient.",
+    "<code>str(x)</code> transforme un nombre en texte, et <code>\"1\" + \"10\"</code> donne <code>\"110\"</code>.",
+    "Cas particulier : 0 s'écrit <code>0</code>."
+  ],
+  starter: "n = int(input(\"Nombre : \"))\n",
+  tests: [
+    { in: ["25"], out: "11001" },
+    { in: ["6"], out: "110" },
+    { in: ["255"], out: "11111111" },
+    { in: ["1"], out: "1" },
+    { in: ["0"], out: "0" }
+  ],
+  bonusText: "Défi libre : fais un deuxième programme qui convertit en base 16 (les restes de 10 à 15 deviennent A à F).",
+  hint: "Pars d'un texte vide bits = \"\". Dans la boucle : bits = str(n % 2) + bits, puis n = n // 2. Traite le cas 0 avant la boucle.",
+  sol: "n = int(input(\"Nombre : \"))\nif n == 0:\n    print(\"0\")\nelse:\n    bits = \"\"\n    while n > 0:\n        bits = str(n % 2) + bits\n        n = n // 2\n    print(bits)"
+},
+{
+  id: "p-notes", title: "Bulletin de notes", min: 30, after: ["py-listes"],
+  intro: "Un mini-bulletin : moyenne, meilleure note, plus basse et nombre d'admis, à partir d'une liste de notes.",
+  rules: [
+    "Le programme demande le nombre de notes k, puis les k notes (décimales possibles).",
+    "Il affiche 4 lignes, dans cet ordre et à ce format :",
+    "<code>Moyenne : 12.50</code>, <code>Meilleure : 16.00</code>, <code>Plus basse : 9.00</code>, <code>Admis : 3/4</code> (une note est admise si elle vaut au moins 10)."
+  ],
+  starter: "k = int(input(\"Nombre de notes : \"))\nnotes = []\n",
+  tests: [
+    { in: ["4", "9", "12", "13", "16"], out: "Moyenne : 12.50\nMeilleure : 16.00\nPlus basse : 9.00\nAdmis : 3/4" },
+    { in: ["3", "8", "9.5", "10"], out: "Moyenne : 9.17\nMeilleure : 10.00\nPlus basse : 8.00\nAdmis : 1/3" }
+  ],
+  bonusText: "Défi libre : affiche aussi les notes triées de la plus haute à la plus basse.",
+  hint: "Remplis la liste avec append et float(input()). sum, max et min font le gros du travail ; un compteur suffit pour les admis.",
+  sol: "k = int(input(\"Nombre de notes : \"))\nnotes = []\nfor i in range(k):\n    notes.append(float(input(\"Note : \")))\nadmis = 0\nfor n in notes:\n    if n >= 10:\n        admis += 1\nprint(f\"Moyenne : {sum(notes) / k:.2f}\")\nprint(f\"Meilleure : {max(notes):.2f}\")\nprint(f\"Plus basse : {min(notes):.2f}\")\nprint(f\"Admis : {admis}/{k}\")"
+}
+];
+
+/* Cartes de départ : ce que tu as déjà appris avant la plateforme */
+CH.seedCards = [
+  { id: "s-py1", s: "py", q: "Quel type renvoie toujours input() ?", a: "Un str (du texte), même si on tape un nombre." },
+  { id: "s-py2", s: "py", q: "Comment transformer la saisie en entier ?", a: "int(input(\"...\"))" },
+  { id: "s-py3", s: "py", q: "Afficher x avec 2 décimales ?", a: "f\"{x:.2f}\" (le résultat est un str)." },
+  { id: "s-py4", s: "py", q: "Différence entre = et == ?", a: "= range une valeur dans une variable, == compare." },
+  { id: "s-py5", s: "py", q: "Dans if / elif / else, combien de blocs s'exécutent ?", a: "Un seul : le premier dont la condition est vraie." },
+  { id: "s-py6", s: "py", q: "Tester qu'un nombre n est pair ?", a: "n % 2 == 0" },
+  { id: "s-py7", s: "py", q: "Que donne \"12\" + \"3\" ?", a: "\"123\" : le + colle deux textes." },
+  { id: "s-py8", s: "py", q: "« n multiple de 3 ou de 5 » en Python ?", a: "n % 3 == 0 or n % 5 == 0" },
+  { id: "s-ma1", s: "math", q: "Dans quel seul cas P ⇒ Q est-elle fausse ?", a: "Quand P est vraie et Q fausse." },
+  { id: "s-ma2", s: "math", q: "Négation de « P ET Q » ?", a: "(NON P) OU (NON Q)" },
+  { id: "s-ma3", s: "math", q: "Négation de « ∀x ∈ E, P(x) » ?", a: "∃x ∈ E, NON P(x)" },
+  { id: "s-ma4", s: "math", q: "Réciproque de P ⇒ Q ?", a: "Q ⇒ P. Elle n'est pas forcément vraie." },
+  { id: "s-ma5", s: "math", q: "Que faut-il pour réfuter une phrase en ∀ ?", a: "Un seul contre-exemple." },
+  { id: "s-ma6", s: "math", q: "Comment se lit le symbole ≤ ?", a: "« inférieur ou égal à »" },
+  { id: "s-cp1", s: "cpu", q: "Que vaut 1101 en décimal ?", a: "8 + 4 + 1 = 13" },
+  { id: "s-cp2", s: "cpu", q: "Écris 25 en binaire.", a: "11001 (16 + 8 + 1)" },
+  { id: "s-cp3", s: "cpu", q: "Combien de valeurs avec n bits ?", a: "2ⁿ valeurs, de 0 à 2ⁿ − 1." },
+  { id: "s-cp4", s: "cpu", q: "Valeurs possibles d'un octet ?", a: "256 valeurs, de 0 à 255." },
+  { id: "s-cp5", s: "cpu", q: "Passer du binaire à l'hexadécimal ?", a: "Regrouper les bits par 4 depuis la droite (1010 = A)." },
+  { id: "s-cp6", s: "cpu", q: "Codes ASCII de A et de a ?", a: "A = 65, a = 97." },
+  { id: "s-cp7", s: "cpu", q: "0,625 en binaire ?", a: "0,101 (multiplications successives par 2)." },
+  { id: "s-sy1", s: "sys", q: "Afficher le dossier où l'on se trouve ?", a: "pwd" },
+  { id: "s-sy2", s: "sys", q: "Différence entre > et >> ?", a: "> remplace tout le contenu, >> ajoute à la fin." },
+  { id: "s-sy3", s: "sys", q: "Renommer a.txt en b.txt ?", a: "mv a.txt b.txt" },
+  { id: "s-sy4", s: "sys", q: "Pourquoi se méfier de rm ?", a: "La suppression est définitive : il n'y a pas de corbeille." }
+];
+
+/* Feuille de route L2/L3 : "done" = déjà acquis avant la plateforme ; "lessons" = leçons qui le valident. */
+CH.roadmap = [
+  { s: "py", items: [
+    { t: "Bases : variables, types, input, f-strings, fonctions", done: true },
+    { t: "Conditions, and / or / not, %", done: true },
+    { t: "Boucles for et while", lessons: ["py-for", "py-while", "py-accumulateurs"] },
+    { t: "Listes", lessons: ["py-listes"] },
+    { t: "Fonctions qui renvoient (return)", lessons: ["py-return"] },
+    { t: "Dictionnaires" }, { t: "Erreurs (exceptions) et fichiers" }, { t: "Récursivité" },
+    { t: "Algorithmes de recherche et de tri" }, { t: "Complexité" },
+    { t: "Piles, files, arbres, graphes" }, { t: "Un langage compilé (C)" }
+  ]},
+  { s: "math", items: [
+    { t: "Logique : connecteurs, implication, quantificateurs", done: true },
+    { t: "Ensembles", lessons: ["math-ensembles-1", "math-ensembles-2"] },
+    { t: "Arithmétique : division euclidienne, PGCD", lessons: ["math-division", "math-pgcd"] },
+    { t: "Applications (fonctions)" }, { t: "Raisonnements : récurrence, absurde" },
+    { t: "Dénombrement et probabilités" }, { t: "Suites" },
+    { t: "Algèbre linéaire : matrices, systèmes" }, { t: "Graphes" }
+  ]},
+  { s: "cpu", items: [
+    { t: "Binaire, bases 2 / 8 / 16, ASCII", done: true },
+    { t: "Nombres négatifs (CA2)", lessons: ["cpu-ca2"] },
+    { t: "Portes logiques", lessons: ["cpu-portes"] },
+    { t: "Virgule flottante (vérification)" }, { t: "Processeur et mémoire" }
+  ]},
+  { s: "sys", items: [
+    { t: "Commandes de base du terminal", done: true },
+    { t: "Chemins absolus et relatifs", lessons: ["sys-chemins"] },
+    { t: "Droits sur les fichiers", lessons: ["sys-permissions"] },
+    { t: "Processus" }, { t: "Scripts bash" }
+  ]},
+  { s: "net", items: [
+    { t: "Adresse IPv4 et masque", lessons: ["net-ip"] },
+    { t: "Modèle en couches", lessons: ["net-couches"] },
+    { t: "Sous-réseaux et routage" }, { t: "DNS, HTTP et ports" }
+  ]},
+  { s: "bdd", items: [
+    { t: "Tables et SELECT", lessons: ["bdd-select"] },
+    { t: "Jointures" }, { t: "Modèle relationnel" }
+  ]}
+];
+
+CH.milestones = [
+  { date: "2027-01-15", label: "Vérifier les dates de candidature des universités" },
+  { date: "2027-01-31", label: "Point d'étape : viser la L2 ou la L3 ?" },
+  { date: "2027-03-15", label: "Candidatures (souvent sur eCandidat, dates propres à chaque fac)" }
+];
+
+</script>
+<script>
+(function () {
+"use strict";
+
+/* ================= helpers ================= */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const pad2 = n => String(n).padStart(2, "0");
+const dkey = d => d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
+const parseKey = k => { const [y, m, d] = k.split("-").map(Number); return new Date(y, m - 1, d); };
+const today = () => dkey(new Date());
+const addDays = (k, n) => { const d = parseKey(k); d.setDate(d.getDate() + n); return dkey(d); };
+const weekKey = k => { const d = parseKey(k); const wd = (d.getDay() + 6) % 7; d.setDate(d.getDate() - wd); return dkey(d); };
+const daysBetween = (a, b) => Math.round((parseKey(b) - parseKey(a)) / 86400000);
+const WD = ["dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."];
+const WD_LONG = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
+const MONTHS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
+const longDate = k => { const d = parseKey(k); return WD_LONG[d.getDay()] + " " + d.getDate() + " " + MONTHS[d.getMonth()]; };
+
+const ICON = {
+  today: '<svg class="ic" viewBox="0 0 24 24"><path d="M4 17l6-6-6-6"/><path d="M12 19h8"/></svg>',
+  circuit: '<svg class="ic" viewBox="0 0 24 24"><circle cx="5" cy="12" r="2.2"/><circle cx="19" cy="6" r="2.2"/><circle cx="19" cy="18" r="2.2"/><path d="M7.2 12H12l4.8-6M12 12l4.8 6"/></svg>',
+  review: '<svg class="ic" viewBox="0 0 24 24"><rect x="3" y="6" width="14" height="12" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v10"/></svg>',
+  project: '<svg class="ic" viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5"/><path d="M16 7l5 5-5 5"/><path d="M14 4l-4 16"/></svg>',
+  notes: '<svg class="ic" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg>',
+  flame: '<svg class="ic" viewBox="0 0 24 24"><path d="M12 22c4 0 7-2.8 7-7 0-3.5-2.2-6-4-8 0 2.5-1.2 4-2.6 4C13.5 8 12 5 9.5 2.5 9.5 6 5 9 5 15c0 4.2 3 7 7 7z"/></svg>',
+  shield: '<svg class="ic" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.3 8.3-8 9-4.7-.7-8-4.5-8-9V6z"/></svg>',
+  bolt: '<svg class="ic" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>',
+  check: '<svg class="ic" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  cross: '<svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  chev: '<svg class="ic" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>',
+  left: '<svg class="ic" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>',
+  play: '<svg class="ic" viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z"/></svg>',
+  lock: '<svg class="ic" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>'
+};
+
+const SUBJ = Object.fromEntries(CH.subjects.map(s => [s.id, s]));
+const LESSON = Object.fromEntries(CH.lessons.map(l => [l.id, l]));
+const PROJECT = Object.fromEntries(CH.projects.map(p => [p.id, p]));
+const chip = s => `<span class="chip s-${s}">${esc(SUBJ[s].name)}</span>`;
+
+/* all review cards (seed + lessons) */
+const CARD = {};
+CH.seedCards.forEach(c => { CARD[c.id] = { q: c.q, a: c.a, s: c.s, from: null }; });
+CH.lessons.forEach(l => l.cards.forEach((c, i) => { CARD[l.id + ":" + i] = { q: c.q, a: c.a, s: l.s, from: l.id }; }));
+
+/* ================= state ================= */
+const LS_KEY = "codehub-v1";
+const DRAFT_KEY = "codehub-drafts";
+const INTERVALS = [1, 2, 4, 8, 16, 32, 64];
+const REVIEW_CAP = { 10: 4, 15: 6, 20: 8 };
+
+function freshState() {
+  const t = today();
+  const cards = {};
+  CH.seedCards.forEach((c, i) => { cards[c.id] = { box: 1, due: addDays(t, Math.floor(i / 4)) }; });
+  return { v: 1, created: t, updatedAt: 0, settings: { minutes: 15 }, lessons: {}, projects: {}, cards, days: {}, jokers: [] };
+}
+function normalize(s) {
+  const f = freshState();
+  s = s && typeof s === "object" ? s : f;
+  s.settings = Object.assign({ minutes: 15 }, s.settings || {});
+  for (const k of ["lessons", "projects", "cards", "days"]) if (!s[k] || typeof s[k] !== "object") s[k] = {};
+  if (!Array.isArray(s.jokers)) s.jokers = [];
+  for (const id in f.cards) if (!s.cards[id]) s.cards[id] = f.cards[id];
+  return s;
+}
+let S = (() => { try { const raw = localStorage.getItem(LS_KEY); if (raw) return normalize(JSON.parse(raw)); } catch (e) {} return freshState(); })();
+
+let drafts = {};
+try { drafts = JSON.parse(localStorage.getItem(DRAFT_KEY) || "{}") || {}; } catch (e) { drafts = {}; }
+function saveDraft(id, code) { drafts[id] = code; try { localStorage.setItem(DRAFT_KEY, JSON.stringify(drafts)); } catch (e) {} }
+
+let dbRef = null, storeStatus = "local", saveTimer = null, writing = Promise.resolve();
+function save() {
+  S.updatedAt = Date.now();
+  try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch (e) {}
+  if (dbRef) { clearTimeout(saveTimer); saveTimer = setTimeout(pushRemote, 1200); }
+}
+function pushRemote() {
+  if (!dbRef) return;
+  const snapshot = JSON.parse(JSON.stringify(S));
+  writing = writing.then(() => dbRef.set(snapshot)).then(() => { storeStatus = "online"; }).catch(e => {
+    storeStatus = (e && (e.code === "invalid_argument" || e.code === "revoked")) ? "readonly" : "local";
+  });
+}
+async function connectStore() {
+  try {
+    if (!window.claude || typeof window.claude.use !== "function") return;
+    const db = await window.claude.use("db");
+    if (!db) return;
+    const ref = db.doc("progress/main");
+    const snap = await ref.get();
+    dbRef = ref; storeStatus = "online";
+    if (snap.exists) {
+      const remote = normalize(JSON.parse(JSON.stringify(snap.data())));
+      const localEmpty = !firstActive() && !Object.keys(S.lessons).length;
+      if (localEmpty || (remote.updatedAt || 0) > (S.updatedAt || 0)) {
+        S = remote;
+        try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch (e) {}
+        route();
+        return;
+      }
+    }
+    if (S.updatedAt) pushRemote();
+  } catch (e) { storeStatus = "local"; }
+}
+
+/* ================= progress logic ================= */
+function day(k = today()) { if (!S.days[k]) S.days[k] = { xp: 0, rev: 0, lessons: [] }; return S.days[k]; }
+const peekDay = k => S.days[k] || { xp: 0, rev: 0, lessons: [] };
+const validated = k => { const d = peekDay(k); return d.rev > 0 || (d.lessons && d.lessons.length > 0) || !!d.project; };
+const firstActive = () => Object.keys(S.days).filter(validated).sort()[0] || null;
+const goalXP = () => S.settings.minutes * 3;
+
+function applyJokers() {
+  const first = firstActive();
+  if (!first) return;
+  let d = addDays(today(), -1), changed = false;
+  for (let guard = 0; guard < 90 && d > first; guard++) {
+    if (validated(d) || S.jokers.includes(d)) { d = addDays(d, -1); continue; }
+    const prev = addDays(d, -1);
+    const weekUsed = S.jokers.some(j => weekKey(j) === weekKey(d));
+    if (!weekUsed && (validated(prev) || S.jokers.includes(prev))) { S.jokers.push(d); changed = true; d = prev; continue; }
+    break;
+  }
+  if (changed) save();
+}
+function streak() {
+  let d = validated(today()) ? today() : addDays(today(), -1), n = 0;
+  for (let guard = 0; guard < 2000; guard++) {
+    if (validated(d)) n++;
+    else if (!S.jokers.includes(d)) break;
+    d = addDays(d, -1);
+  }
+  return n;
+}
+const jokerFree = () => !S.jokers.some(j => weekKey(j) === weekKey(today()));
+
+function addXP(n) { day().xp += n; save(); toast("+" + n + " XP"); renderStats(); }
+
+const dueCards = () => { const t = today(); return Object.keys(S.cards).filter(id => CARD[id] && S.cards[id].due <= t).sort((a, b) => S.cards[a].due.localeCompare(S.cards[b].due)); };
+function revTarget() {
+  const d = day();
+  if (d.revTarget == null) d.revTarget = Math.min(REVIEW_CAP[S.settings.minutes] || 6, dueCards().length);
+  return d.revTarget;
+}
+const nextLesson = (skip = 0) => CH.lessons.filter(l => !S.lessons[l.id])[skip] || null;
+const todayLessonId = () => { const d = peekDay(today()); return d.lessons && d.lessons[0]; };
+const unlocked = p => p.after.every(id => S.lessons[id]);
+const nextProject = () => CH.projects.find(p => unlocked(p) && !S.projects[p.id]?.done) || null;
+
+/* ================= Python runner (Skulpt) ================= */
+const SK_URLS = ["https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt.min.js", "https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt-stdlib.js"];
+let skReady = null;
+function loadScript(src) { return new Promise((res, rej) => { const s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = () => rej(new Error("load")); document.head.appendChild(s); }); }
+function ensureSkulpt() {
+  if (!skReady) skReady = loadScript(SK_URLS[0]).then(() => loadScript(SK_URLS[1])).catch(e => { skReady = null; throw e; });
+  return skReady;
+}
+let runQueue = Promise.resolve();
+function runPython(code, inputs, echo) {
+  const job = runQueue.then(() => runPythonNow(code, inputs, echo));
+  runQueue = job.catch(() => {});
+  return job;
+}
+async function runPythonNow(code, inputs, echo) {
+  await ensureSkulpt();
+  let out = "", i = 0, missing = false;
+  const Sk = window.Sk;
+  Sk.configure({
+    output: t => { out += t; },
+    read: x => { if (!Sk.builtinFiles || !Sk.builtinFiles.files[x]) throw "Module introuvable : " + x; return Sk.builtinFiles.files[x]; },
+    inputfun: prompt => {
+      let v;
+      if (i < inputs.length) v = inputs[i++]; else { missing = true; v = ""; }
+      if (echo) out += (prompt || "") + v + "\n";
+      return v;
+    },
+    inputfunTakesPrompt: true,
+    execLimit: 2000,
+    __future__: Sk.python3
+  });
+  let err = null;
+  try { await Sk.misceval.asyncToPromise(() => Sk.importMainWithBody("<stdin>", false, code, true)); }
+  catch (e) { err = e && e.toString ? e.toString() : String(e); }
+  return { out, err, missing };
+}
+function explainError(err) {
+  const m = /^(\w+):/.exec(err || "");
+  const line = (/on line (\d+)/.exec(err || "") || [])[1];
+  const where = line ? " (ligne " + line + ")" : "";
+  const T = {
+    SyntaxError: "Erreur de syntaxe" + where + " : vérifie les deux-points, les parenthèses, les guillemets et l'indentation.",
+    IndentationError: "Erreur d'indentation" + where + " : les lignes d'un même bloc doivent avoir le même décalage (4 espaces).",
+    NameError: "Nom inconnu" + where + " : une variable ou une fonction n'existe pas encore, ou il y a une faute de frappe.",
+    TypeError: "Erreur de type" + where + " : tu mélanges sans doute du texte et un nombre (pense à int() ou str()).",
+    ValueError: "Valeur invalide" + where + " : par exemple int() sur un texte qui n'est pas un nombre.",
+    ZeroDivisionError: "Division par zéro" + where + ".",
+    IndexError: "Indice hors de la liste" + where + " : les indices vont de 0 à len(liste) − 1.",
+    TimeLimitError: "Ton programme a tourné plus de 2 secondes : c'est sans doute une boucle infinie."
+  };
+  return (m && T[m[1]]) || ("Erreur" + where + ".");
+}
+const normOut = s => String(s).replace(/\r/g, "").split("\n").map(l => l.replace(/\s+$/, "")).join("\n").replace(/\n+$/, "");
+
+/* ================= rendering shell ================= */
+const main = $("#main");
+const TABS = [
+  ["aujourdhui", "Aujourd'hui", "today"],
+  ["circuit", "Circuit", "circuit"],
+  ["revisions", "Révisions", "review"],
+  ["projets", "Projets", "project"],
+  ["fiches", "Fiches", "notes"]
+];
+function renderNav(active) {
+  const due = dueCards().length;
+  const html = TABS.map(([id, label, ic]) => `<a href="#${id}" ${active === id ? 'aria-current="page"' : ""}>${ICON[ic]}<span>${label}</span>${id === "revisions" && due ? `<span class="badge">${due}</span>` : ""}</a>`).join("");
+  $("#nav").innerHTML = html;
+  $("#tabbar").innerHTML = html;
+}
+function renderStats() {
+  const n = streak(), x = peekDay(today()).xp || 0;
+  const st = $("#st-streak");
+  st.className = "stat flame" + (n ? "" : " off");
+  st.innerHTML = ICON.flame + `<span>${n}</span><span class="txt">&nbsp;j</span>`;
+  const jk = $("#st-joker");
+  jk.className = "stat joker" + (jokerFree() ? "" : " off");
+  jk.innerHTML = ICON.shield + `<span>${jokerFree() ? 1 : 0}</span>`;
+  $("#st-xp").innerHTML = ICON.bolt + `<span>${x}<span class="txt">/${goalXP()}</span></span>`;
+}
+let toastTimer = null;
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 1600); }
+
+function route() {
+  applyJokers();
+  const h = (location.hash || "").replace(/^#/, "");
+  let active = "aujourdhui";
+  if (h.startsWith("lecon-") && LESSON[h.slice(6)]) { active = "circuit"; viewLesson(h.slice(6)); }
+  else if (h.startsWith("projet-") && PROJECT[h.slice(7)]) { active = "projets"; viewProject(h.slice(7)); }
+  else if (h === "circuit") { active = "circuit"; viewCircuit(); }
+  else if (h === "revisions") { active = "revisions"; viewReview(); }
+  else if (h === "projets") { active = "projets"; viewProjects(); }
+  else if (h === "fiches") { active = "fiches"; viewNotes(); }
+  else if (h === "pratique") { active = "aujourdhui"; viewPractice(); }
+  else if (h === "reglages") { active = ""; viewSettings(); }
+  else viewToday();
+  renderNav(active);
+  renderStats();
+}
+function go(hash) { if (location.hash === "#" + hash) route(); else location.hash = hash; window.scrollTo(0, 0); }
+
+/* ================= today ================= */
+function ring(val, goal) {
+  const r = 42, c = 2 * Math.PI * r, p = Math.min(1, goal ? val / goal : 0);
+  return `<div class="ring" role="img" aria-label="${val} XP sur ${goal}"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="${r}"/><circle class="fg" cx="50" cy="50" r="${r}" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${(c * (1 - p)).toFixed(1)}"/></svg><div class="lbl"><b>${val}</b><span>/ ${goal} xp</span></div></div>`;
+}
+function viewToday() {
+  const t = today(), d = peekDay(t), target = revTarget();
+  const revDone = d.rev >= target;
+  const lid = todayLessonId();
+  const lesson = lid ? LESSON[lid] : nextLesson();
+  const lessonDone = !!lid;
+  const missionDone = revDone && lessonDone;
+  const isSunday = parseKey(t).getDay() === 0;
+  const proj = nextProject();
+  const n = streak();
+  const fresh = !firstActive();
+
+  let stepsHtml = "";
+  stepsHtml += `<li class="step ${revDone ? "done" : ""}"><span class="box">${revDone ? ICON.check : "1"}</span>
+    <div class="what"><b>Révisions</b><span class="muted">${target === 0 ? "Rien à réviser aujourd'hui" : revDone ? `Fait : ${d.rev} carte${d.rev > 1 ? "s" : ""}` : `${target - d.rev} carte${target - d.rev > 1 ? "s" : ""} · ≈ ${Math.max(1, Math.round(target / 2))} min`}</span></div>
+    <span class="go">${target && !revDone ? `<a class="btn small" href="#revisions">Réviser</a>` : ""}</span></li>`;
+  if (lesson) {
+    const nEx = lesson.exs.length;
+    stepsHtml += `<li class="step ${lessonDone ? "done" : ""}"><span class="box">${lessonDone ? ICON.check : "2"}</span>
+      <div class="what"><span>${chip(lesson.s)}</span><b>${esc(lesson.title)}</b><span class="muted">${lesson.min} min · cours + ${nEx} exercices</span></div>
+      <span class="go"><a class="btn small ${lessonDone ? "ghost" : ""}" href="#lecon-${lesson.id}">${lessonDone ? "Revoir" : "Commencer"}</a></span></li>`;
+  } else {
+    stepsHtml += `<li class="step done"><span class="box">${ICON.check}</span><div class="what"><b>Toutes les leçons sont faites</b><span class="muted">Claude ajoute les suivantes chaque semaine. En attendant : révisions et pratique.</span></div><span class="go"></span></li>`;
+  }
+  if (isSunday && proj) {
+    const pd = S.projects[proj.id]?.done;
+    stepsHtml += `<li class="step opt ${pd ? "done" : ""}"><span class="box">${pd ? ICON.check : "+"}</span>
+      <div class="what"><b>Projet du dimanche : ${esc(proj.title)}</b><span class="muted">Facultatif · ${proj.min} min</span></div>
+      <span class="go"><a class="btn small ghost" href="#projet-${proj.id}">Ouvrir</a></span></li>`;
+  }
+
+  const nl = nextLesson(lessonDone ? 0 : 1);
+  const practicePool = practiceItems().length;
+  const more = `<section class="stack" aria-labelledby="more-h">
+    <h2 id="more-h">En forme ? Fais-en plus</h2>
+    <div class="more">
+      ${nl ? `<button type="button" data-go="lecon-${nl.id}"><b>Leçon suivante</b><span>${esc(nl.title)} · ${nl.min} min</span></button>` : ""}
+      <button type="button" data-go="pratique" ${practicePool ? "" : "disabled"}><b>Plus de pratique</b><span>${practicePool ? "Un exercice de code au hasard parmi tes leçons" : "Disponible après ta première leçon"}</span></button>
+      <button type="button" data-go="revisions"><b>Réviser plus</b><span>Des cartes en avance sur le programme</span></button>
+      ${proj && !isSunday ? `<button type="button" data-go="projet-${proj.id}"><b>Projet</b><span>${esc(proj.title)} · ${proj.min} min</span></button>` : ""}
+    </div></section>`;
+
+  const wk = weekKey(t);
+  let weekHtml = "";
+  for (let i = 0; i < 7; i++) {
+    const k = addDays(wk, i), dd = peekDay(k);
+    const full = dd.lessons && dd.lessons.length > 0 && dd.rev >= (dd.revTarget || 0);
+    let cls = "fut", inner = "";
+    if (k <= t) {
+      if (full) { cls = "full"; inner = ICON.check; }
+      else if (validated(k)) { cls = "part"; inner = ICON.check; }
+      else if (S.jokers.includes(k)) { cls = "joker"; inner = ICON.shield; }
+      else if (k < t) cls = "miss";
+      else cls = "";
+    }
+    weekHtml += `<div class="d ${cls} ${k === t ? "today" : ""}"><span class="dot">${inner}</span><span class="wd">${WD[parseKey(k).getDay()]}</span></div>`;
+  }
+  const usedJ = S.jokers.find(j => weekKey(j) === wk);
+
+  const ms = CH.milestones.find(m => m.date >= t);
+  main.innerHTML = `
+    <section class="hero">
+      <div><p class="label">${esc(longDate(t))}</p><h1>Mission du jour</h1>
+      <p class="lead">≈ ${S.settings.minutes} min · ${missionDone ? "terminée" : "2 étapes"}</p></div>
+      ${ring(d.xp || 0, goalXP())}
+    </section>
+    ${fresh ? `<div class="card stack"><h2>Bienvenue sur ton Code Hub</h2>
+      <p>Chaque jour, une mission courte : quelques cartes de révision, puis une leçon avec des exercices, dont du vrai code Python qui s'exécute ici même. Les matières tournent toutes seules.</p>
+      <p class="muted small">Ta série augmente chaque jour où tu travailles. Un joker par semaine la protège si tu rates un jour, et les révisions seules suffisent à la garder les soirs de fatigue.</p></div>` : ""}
+    <ol class="steps">${stepsHtml}</ol>
+    ${missionDone ? `<div class="done-banner">${ICON.check}<div><b>Mission accomplie.</b> Ta série est à ${n} jour${n > 1 ? "s" : ""}. Tu peux t'arrêter là, ou continuer ci-dessous.</div></div>` : `<p class="note"><b>Soir de fatigue ?</b> Les révisions seules suffisent à garder ta série.</p>`}
+    ${more}
+    <div class="grid-2">
+      <section class="card">
+        <div class="row" style="justify-content:space-between"><h2>Cette semaine</h2><span class="big" style="color:var(--flame)">${n}<span class="small muted"> j</span></span></div>
+        <div class="week">${weekHtml}</div>
+        <p class="small muted" style="margin-top:12px">${usedJ ? `Joker utilisé ${esc(longDate(usedJ))}. Le prochain arrive lundi.` : "Joker disponible : si tu rates un jour cette semaine, il protège ta série automatiquement."}</p>
+      </section>
+      <section class="card stack">
+        <h2>Cap L2 / L3</h2>
+        ${ms ? `<p><span class="big">${daysBetween(t, ms.date)}</span> <span class="muted">jours avant :</span></p><p>${esc(ms.label)}</p>` : `<p>Tous les jalons sont passés.</p>`}
+        <a class="small" href="#circuit">Voir la feuille de route</a>
+      </section>
+    </div>`;
+  $$("[data-go]", main).forEach(b => b.addEventListener("click", () => go(b.dataset.go)));
+}
+
+/* ================= review ================= */
+let RV = null;
+function viewReview() {
+  const target = revTarget(), d = day();
+  if (!RV) {
+    const due = dueCards();
+    let queue, extra = false;
+    if (d.rev < target) queue = due.slice(0, target - d.rev);
+    else if (due.length) queue = due.slice(0, 10);
+    else { queue = Object.keys(S.cards).filter(id => CARD[id]).sort((a, b) => S.cards[a].due.localeCompare(S.cards[b].due)).slice(0, 6); extra = true; }
+    RV = { queue, i: 0, shown: false, done: 0, extra };
+  }
+  if (!RV.queue.length) {
+    main.innerHTML = `<a class="back" href="#aujourdhui">${ICON.left} Aujourd'hui</a><div class="empty"><h1>Aucune carte</h1><p>Termine une leçon pour ajouter des cartes à réviser.</p></div>`;
+    RV = null; return;
+  }
+  if (RV.i >= RV.queue.length) {
+    const n = RV.done;
+    main.innerHTML = `<a class="back" href="#aujourdhui">${ICON.left} Aujourd'hui</a>
+      <div class="card result"><p class="label">Révisions terminées</p><span class="score">${n}</span><p>carte${n > 1 ? "s" : ""} revue${n > 1 ? "s" : ""}. Elles reviendront de plus en plus espacées si tu les connais.</p>
+      <div class="row" style="justify-content:center"><a class="btn" href="#aujourdhui">Retour à la mission</a><button type="button" class="btn ghost" id="rv-more">Réviser encore</button></div></div>`;
+    $("#rv-more").addEventListener("click", () => { RV = null; viewReviewForce(); });
+    RV = null; return;
+  }
+  const id = RV.queue[RV.i], c = CARD[id];
+  main.innerHTML = `<a class="back" href="#aujourdhui">${ICON.left} Aujourd'hui</a>
+    <div class="row" style="justify-content:space-between"><h1>Révisions</h1><span class="label">${RV.i + 1} / ${RV.queue.length}${RV.extra ? " · en avance" : ""}</span></div>
+    <div class="flash">
+      <div>${chip(c.s)}</div>
+      <p class="front">${esc(c.q)}</p>
+      ${RV.shown ? `<div class="backside">${esc(c.a)}</div>
+        <p class="small muted">Tu avais la bonne réponse ?</p>
+        <div class="grades">
+          <button type="button" class="grade g0" data-g="0">Raté<span>revient demain</span></button>
+          <button type="button" class="grade g1" data-g="1">Difficile<span>revient bientôt</span></button>
+          <button type="button" class="grade g2" data-g="2">Facile<span>plus tard</span></button>
+        </div>` : `<p class="small muted">Réponds dans ta tête, puis vérifie.</p><div><button type="button" class="btn" id="rv-show">Afficher la réponse</button></div>`}
+    </div>`;
+  if (!RV.shown) { const b = $("#rv-show"); b.addEventListener("click", () => { RV.shown = true; viewReview(); }); b.focus(); }
+  $$(".grade", main).forEach(b => b.addEventListener("click", () => gradeCard(id, +b.dataset.g)));
+}
+function viewReviewForce() {
+  const due = dueCards();
+  const queue = (due.length ? due : Object.keys(S.cards).filter(id => CARD[id]).sort((a, b) => S.cards[a].due.localeCompare(S.cards[b].due))).slice(0, 6);
+  RV = { queue, i: 0, shown: false, done: 0, extra: !due.length };
+  viewReview();
+}
+function gradeCard(id, g) {
+  const c = S.cards[id] || { box: 0, due: today() };
+  if (g === 0) { c.box = 0; c.due = addDays(today(), 1); }
+  else if (g === 1) { c.due = addDays(today(), Math.max(1, Math.floor(INTERVALS[Math.min(c.box, 6)] / 2))); }
+  else { c.box = Math.min(c.box + 1, 6); c.due = addDays(today(), INTERVALS[c.box]); }
+  S.cards[id] = c;
+  day().rev += 1;
+  RV.done++; RV.i++; RV.shown = false;
+  addXP(2);
+  viewReview();
+}
+
+/* ================= exercises ================= */
+const normAns = s => String(s).trim().toLowerCase().replace(/[−–]/g, "-").replace(/\s+/g, " ").replace(/\s*\/\s*/g, "/").replace(/[;.]+$/, "").trim();
+function checkSet(input, want) {
+  const nums = (String(input).match(/-?\d+/g) || []).map(Number);
+  const a = Array.from(new Set(nums)).sort((x, y) => x - y), b = Array.from(new Set(want)).sort((x, y) => x - y);
+  return a.length === b.length && a.every((v, i) => v === b[i]);
+}
+
+/* code exercise component: mount into container, calls onPass({helped}) */
+function mountCode(box, ex, key, onPass, onSkip) {
+  const tests = ex.tests.filter(t => !t.bonus), bonus = ex.tests.filter(t => t.bonus);
+  const st = { fails: 0, hint: false, sol: false, passed: false };
+  const code0 = drafts[key] != null ? drafts[key] : (ex.starter || "");
+  box.innerHTML = `
+    ${ex.title ? `<h3>${esc(ex.title)}</h3>` : ""}
+    <div class="q" style="font-weight:500">${ex.q || ""}</div>
+    ${ex.rules ? "" : `<div class="twrap"><table class="ttable"><thead><tr><th>Entrées</th><th>Résultat attendu</th></tr></thead><tbody>${tests.map(t => `<tr><td>${esc(t.in.join("\n") || "(aucune)")}</td><td>${esc(t.out)}</td></tr>`).join("")}</tbody></table></div>`}
+    <label class="label" for="ed-${key}">Ton code</label>
+    <textarea class="editor" id="ed-${key}" spellcheck="false" autocapitalize="off" autocomplete="off">${esc(code0)}</textarea>
+    <details class="fold"><summary>Tester avec mes propres entrées ${ICON.chev}</summary><div class="fold-body">
+      <label class="small muted" for="in-${key}">Une entrée par ligne, dans l'ordre des input()</label>
+      <textarea class="inputs" id="in-${key}" spellcheck="false">${esc((tests[0] && tests[0].in.join("\n")) || "")}</textarea>
+      <div><button type="button" class="btn ghost small" data-act="run">${ICON.play} Exécuter</button></div>
+      <div class="console" data-out="run" aria-live="polite"><span class="sys">La sortie de ton programme s'affichera ici.</span></div>
+    </div></details>
+    <div class="row">
+      <button type="button" class="btn" data-act="check">Vérifier avec les tests</button>
+      <button type="button" class="btn ghost small" data-act="hint" hidden>Indice</button>
+      <button type="button" class="btn ghost small" data-act="sol" hidden>Voir une solution</button>
+      <button type="button" class="btn ghost small" data-act="skip" hidden>Passer</button>
+    </div>
+    <p class="small muted">Les textes affichés par input() ne comptent pas dans le résultat vérifié.</p>
+    <div data-out="check" class="tests"></div>
+    <div data-out="help" class="stack"></div>`;
+  const ed = $(".editor", box), inp = $(".inputs", box);
+  editorKeys(ed);
+  ed.addEventListener("input", () => saveDraft(key, ed.value));
+  const btn = a => $(`[data-act="${a}"]`, box);
+  const refresh = () => {
+    btn("hint").hidden = !(st.fails >= 1 && !st.hint && ex.hint);
+    btn("sol").hidden = !(st.fails >= 2 && !st.sol && ex.sol);
+    btn("skip").hidden = !(st.fails >= 2 && !st.passed && onSkip);
+  };
+  const help = $('[data-out="help"]', box);
+  btn("hint").addEventListener("click", () => { st.hint = true; help.insertAdjacentHTML("beforeend", `<div class="tip"><b>Indice</b>${esc(ex.hint)}</div>`); refresh(); });
+  btn("sol").addEventListener("click", () => { st.sol = true; help.insertAdjacentHTML("beforeend", `<div class="stack"><p class="label">Une solution possible</p><pre>${esc(ex.sol)}</pre><p class="small muted">Compare avec ton code, puis réécris-le à ta façon : l'exercice sera compté comme aidé.</p></div>`); refresh(); });
+  btn("skip").addEventListener("click", () => onSkip && onSkip());
+  btn("run").addEventListener("click", async () => {
+    const o = $('[data-out="run"]', box);
+    o.innerHTML = `<span class="sys">${window.Sk ? "Exécution…" : "Chargement de Python (la première fois seulement)…"}</span>`;
+    try {
+      const r = await runPython(ed.value, inp.value.split("\n").filter((l, i, a) => !(i === a.length - 1 && l === "")), true);
+      o.innerHTML = esc(r.out || "") + (r.err ? `<span class="err">${esc(explainError(r.err))}\n${esc(r.err)}</span>` : "") + (r.missing ? `<span class="sys">\nTon programme a demandé plus d'entrées que tu n'en as donné.</span>` : "") + (!r.out && !r.err ? `<span class="sys">(aucune sortie)</span>` : "");
+    } catch (e) { o.innerHTML = `<span class="err">Python n'a pas pu se charger. Vérifie ta connexion, puis réessaie.</span>`; }
+  });
+  btn("check").addEventListener("click", async () => {
+    const out = $('[data-out="check"]', box);
+    out.innerHTML = `<p class="small muted">${window.Sk ? "Vérification…" : "Chargement de Python (la première fois seulement)…"}</p>`;
+    let html = "", allOk = true, bonusOk = true;
+    try {
+      const all = tests.concat(bonus);
+      for (let k = 0; k < all.length; k++) {
+        const t = all[k];
+        const r = await runPython(ed.value, t.in, false);
+        const got = normOut(r.out), ok = !r.err && got === normOut(t.out);
+        if (!ok) { if (t.bonus) bonusOk = false; else allOk = false; }
+        html += `<div class="test ${ok ? "ok" : "ko"}"><div class="th">${ok ? ICON.check : ICON.cross} ${t.bonus ? "Test bonus" : "Test " + (k + 1)} · entrées : ${esc(t.in.join(", ") || "aucune")}</div>
+          ${ok ? "" : `<div class="cmp"><div><p class="label">Attendu</p><pre>${esc(t.out)}</pre></div><div><p class="label">Obtenu</p><pre>${esc(r.out ? normOut(r.out) : "(rien)")}</pre></div></div>${r.err ? `<p class="small" style="color:var(--bad)">${esc(explainError(r.err))}</p>` : ""}`}</div>`;
+      }
+    } catch (e) { out.innerHTML = `<p class="small" style="color:var(--bad)">Python n'a pas pu se charger. Vérifie ta connexion, puis réessaie.</p>`; return; }
+    out.innerHTML = html;
+    if (allOk) {
+      out.insertAdjacentHTML("afterbegin", `<div class="fb ok"><b>Tous les tests passent.</b>${bonus.length ? (bonusOk ? "<span>Bonus réussi aussi.</span>" : "<span>Le test bonus ne passe pas encore : c'est facultatif.</span>") : ""}</div>`);
+      if (!st.passed) { st.passed = true; onPass({ helped: st.sol, bonus: bonus.length ? bonusOk : null }); }
+    } else { st.fails++; out.insertAdjacentHTML("afterbegin", `<div class="fb ko"><b>Pas encore.</b><span>Compare le résultat attendu et le tien, test par test.</span></div>`); }
+    refresh();
+  });
+}
+function editorKeys(ed) {
+  ed.addEventListener("keydown", e => {
+    if (e.key === "Tab" && !e.shiftKey) {
+      e.preventDefault();
+      const s = ed.selectionStart, en = ed.selectionEnd;
+      ed.setRangeText("    ", s, en, "end");
+      ed.dispatchEvent(new Event("input"));
+    } else if (e.key === "Enter") {
+      const s = ed.selectionStart, v = ed.value;
+      const lineStart = v.lastIndexOf("\n", s - 1) + 1;
+      const line = v.slice(lineStart, s);
+      let ind = (/^\s*/.exec(line) || [""])[0];
+      if (/:\s*$/.test(line)) ind += "    ";
+      e.preventDefault();
+      ed.setRangeText("\n" + ind, s, ed.selectionEnd, "end");
+      ed.dispatchEvent(new Event("input"));
+    }
+  });
+}
+
+/* ================= lesson ================= */
+let LS = null;
+function viewLesson(id) {
+  const l = LESSON[id];
+  if (!LS || LS.id !== id) LS = { id, phase: "cours", i: 0, res: [] };
+  const done = S.lessons[id];
+  const head = `<a class="back" href="#circuit">${ICON.left} Circuit</a>
+    <header class="lesson-head s-${l.s}"><div class="row">${chip(l.s)}<span class="label">${l.min} min${done ? " · déjà faite" : ""}</span></div>
+    <h1>${esc(l.title)}</h1><p class="goal">${esc(l.goal)}</p></header>`;
+
+  if (LS.phase === "cours") {
+    main.innerHTML = head + `
+      <section class="sec s-${l.s}"><div class="prose">${l.body.map(p => `<p>${p}</p>`).join("")}</div></section>
+      ${l.code ? `<section class="sec"><p class="label">Exemple, à exécuter</p><pre>${esc(l.code)}</pre>
+        <div><button type="button" class="btn ghost small" id="ex-run">${ICON.play} Exécuter l'exemple</button></div><div class="console" id="ex-out" hidden></div></section>` : ""}
+      ${l.pre ? `<section class="sec"><p class="label">Exemple</p><pre>${esc(l.pre)}</pre></section>` : ""}
+      <section class="sec"><p class="label">Pièges</p><ul class="traps">${l.traps.map(t => `<li><span>${t}</span></li>`).join("")}</ul></section>
+      <p class="tip"><b>Astuce</b>${l.tip}</p>
+      ${l.solo ? `<section class="solo"><p class="label">Mission pratique · facultatif · sur ta machine</p><h3>${esc(l.solo.title)}</h3><ol>${l.solo.steps.map(s => `<li>${s}</li>`).join("")}</ol></section>` : ""}
+      <div class="row"><button type="button" class="btn" id="to-ex">Passer aux exercices (${l.exs.length})</button></div>`;
+    $("#to-ex").addEventListener("click", () => { LS.phase = "ex"; LS.i = 0; LS.res = []; viewLesson(id); window.scrollTo(0, 0); });
+    const r = $("#ex-run");
+    if (r) r.addEventListener("click", async () => {
+      const o = $("#ex-out"); o.hidden = false; o.innerHTML = `<span class="sys">${window.Sk ? "Exécution…" : "Chargement de Python (la première fois seulement)…"}</span>`;
+      try { const res = await runPython(l.code, [], true); o.innerHTML = esc(res.out) + (res.err ? `<span class="err">${esc(res.err)}</span>` : ""); }
+      catch (e) { o.innerHTML = `<span class="err">Python n'a pas pu se charger. Vérifie ta connexion.</span>`; }
+    });
+    return;
+  }
+
+  if (LS.phase === "fin") {
+    const ok = LS.res.filter(x => x === "ok").length, tot = l.exs.length;
+    main.innerHTML = head + `<div class="card result">
+      <p class="label">Leçon terminée</p><span class="score">${ok}/${tot}</span>
+      <p>${ok === tot ? "Sans faute." : ok >= tot - 1 ? "Très bien." : "C'est fait. Les cartes de cette leçon t'aideront à fixer ce qui a coincé."}</p>
+      <p class="small muted">${LS.newCards ? `${LS.newCards} nouvelles cartes rejoignent tes révisions à partir de demain.` : "Tu avais déjà fait cette leçon : pas de nouvelles cartes."}</p>
+      <div class="row" style="justify-content:center"><a class="btn" href="#aujourdhui">Retour à la mission</a>${nextLesson() ? `<a class="btn ghost" href="#lecon-${nextLesson().id}">Leçon suivante</a>` : ""}</div></div>`;
+    return;
+  }
+
+  /* exercises */
+  const ex = l.exs[LS.i];
+  const prog = l.exs.map((_, k) => `<i class="${LS.res[k] === "ok" ? "ok" : LS.res[k] ? "ko" : k === LS.i ? "cur" : ""}"></i>`).join("");
+  main.innerHTML = head + `<div class="exbox s-${l.s}"><div class="prog" aria-label="Exercice ${LS.i + 1} sur ${l.exs.length}">${prog}</div><div id="exslot" class="stack"></div><div id="exnext"></div></div>`;
+  const slot = $("#exslot"), nextBox = $("#exnext");
+  const showNext = () => {
+    nextBox.innerHTML = `<button type="button" class="btn" id="nx">${LS.i + 1 < l.exs.length ? "Suivant" : "Terminer la leçon"}</button>`;
+    const b = $("#nx"); b.focus({ preventScroll: true });
+    b.addEventListener("click", () => { LS.i++; if (LS.i >= l.exs.length) finishLesson(l); else viewLesson(id); });
+  };
+  const fb = (ok, why, extra) => `<div class="fb ${ok ? "ok" : "ko"}"><b>${ok ? "Correct." : "Pas tout à fait."}</b>${extra ? `<span>${extra}</span>` : ""}<span>${why}</span></div>`;
+
+  if (ex.t === "mcq") {
+    slot.innerHTML = `<div class="q">${ex.q}</div><div class="opts">${ex.o.map((o, k) => `<button type="button" class="opt" data-k="${k}">${esc(o)}</button>`).join("")}</div><div id="fbk"></div>`;
+    $$(".opt", slot).forEach(b => b.addEventListener("click", () => {
+      const k = +b.dataset.k, ok = k === ex.a;
+      $$(".opt", slot).forEach(x => { x.disabled = true; if (+x.dataset.k === ex.a) x.classList.add("ok"); });
+      if (!ok) b.classList.add("ko");
+      LS.res[LS.i] = ok ? "ok" : "ko";
+      $("#fbk").innerHTML = fb(ok, ex.why);
+      showNext();
+    }));
+  } else if (ex.t === "type" || ex.t === "set") {
+    slot.innerHTML = `<div class="q">${ex.q}</div>
+      <form id="tf" class="row" style="flex-wrap:nowrap"><label class="sr" for="ta">Ta réponse</label><input class="field" id="ta" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${ex.t === "set" ? "ex. {1, 2, 3}" : "Ta réponse"}"><button class="btn" type="submit">Valider</button></form>
+      <div id="fbk"></div>`;
+    const inp = $("#ta"); inp.focus({ preventScroll: true });
+    $("#tf").addEventListener("submit", e => {
+      e.preventDefault();
+      if (inp.disabled || !inp.value.trim()) return;
+      const ok = ex.t === "set" ? checkSet(inp.value, ex.a) : ex.a.some(a => normAns(a) === normAns(inp.value));
+      inp.disabled = true; inp.classList.add(ok ? "ok" : "ko");
+      $("button", $("#tf")).disabled = true;
+      LS.res[LS.i] = ok ? "ok" : "ko";
+      const right = ex.t === "set" ? "{" + ex.a.join(", ") + "}" : ex.a[0];
+      $("#fbk").innerHTML = fb(ok, ex.why, ok ? "" : `Réponse attendue : <code>${esc(right)}</code>`);
+      showNext();
+    });
+  } else if (ex.t === "code") {
+    mountCode(slot, ex, l.id + ":" + LS.i, r => { LS.res[LS.i] = r.helped ? "ko" : "ok"; showNext(); },
+      () => { LS.res[LS.i] = "ko"; LS.i++; if (LS.i >= l.exs.length) finishLesson(l); else viewLesson(id); });
+  }
+}
+function finishLesson(l) {
+  const ok = LS.res.filter(x => x === "ok").length;
+  const first = !S.lessons[l.id];
+  let newCards = 0;
+  if (first) {
+    S.lessons[l.id] = { done: today(), score: ok, total: l.exs.length };
+    l.cards.forEach((c, i) => { const cid = l.id + ":" + i; if (!S.cards[cid]) { S.cards[cid] = { box: 0, due: addDays(today(), 1) }; newCards++; } });
+  } else S.lessons[l.id].best = Math.max(S.lessons[l.id].best || S.lessons[l.id].score, ok);
+  const d = day();
+  if (!d.lessons.includes(l.id)) d.lessons.push(l.id);
+  LS.phase = "fin"; LS.newCards = newCards;
+  addXP(first ? 20 + ok * 5 : 10);
+  viewLesson(l.id); window.scrollTo(0, 0);
+}
+
+/* ================= practice ================= */
+function practiceItems() {
+  const items = [];
+  CH.lessons.forEach(l => { if (S.lessons[l.id]) l.exs.forEach((e, k) => { if (e.t === "code") items.push([l, k]); }); });
+  return items;
+}
+let PR = null;
+function viewPractice() {
+  const items = practiceItems();
+  if (!items.length) { main.innerHTML = `<a class="back" href="#aujourdhui">${ICON.left} Aujourd'hui</a><div class="empty"><h1>Pas encore d'exercices</h1><p>Fais ta première leçon pour débloquer la pratique.</p></div>`; return; }
+  if (!PR || !items.some(([l, k]) => l.id === PR[0].id && k === PR[1])) PR = items[Math.floor(Math.random() * items.length)];
+  const [l, k] = PR;
+  main.innerHTML = `<a class="back" href="#aujourdhui">${ICON.left} Aujourd'hui</a>
+    <div class="row" style="justify-content:space-between"><h1>Pratique</h1>${chip(l.s)}</div>
+    <p class="muted">Tiré de la leçon « ${esc(l.title)} ». Ton code précédent est conservé.</p>
+    <div class="exbox" id="prbox"></div>
+    <div class="row"><button type="button" class="btn ghost" id="pr-next">Un autre exercice</button></div>`;
+  mountCode($("#prbox"), l.exs[k], l.id + ":" + k, () => { const d = day(); const tag = "pr:" + l.id + ":" + k; d.prac = d.prac || []; if (!d.prac.includes(tag)) { d.prac.push(tag); addXP(10); } }, null);
+  $("#pr-next").addEventListener("click", () => {
+    if (items.length > 1) { let n; do { n = items[Math.floor(Math.random() * items.length)]; } while (n[0].id === l.id && n[1] === k); PR = n; }
+    viewPractice(); window.scrollTo(0, 0);
+  });
+}
+
+/* ================= projects ================= */
+function viewProjects() {
+  main.innerHTML = `<div><p class="label">Le dimanche · ≈ 30 min</p><h1>Projets</h1></div>
+    <p class="muted">Un petit programme complet qui réunit ce que tu as appris. Le dimanche, le prochain apparaît dans ta mission, mais tu peux en ouvrir un quand tu veux.</p>
+    <div class="stack">${CH.projects.map(p => {
+      const ok = unlocked(p), done = S.projects[p.id]?.done;
+      const req = p.after.map(id => LESSON[id].title).join(", ");
+      return `<${ok ? `a href="#projet-${p.id}"` : "div"} class="lrow" style="border:1px solid var(--line);border-radius:10px;background:var(--surface)">
+        <span class="st ${done ? "ok" : ""}" style="--sc:var(--signal)">${done ? ICON.check : ok ? "" : ICON.lock}</span>
+        <span class="t"><b>${esc(p.title)}</b><span>${done ? "Réussi" : ok ? esc(p.intro) : "Après : " + esc(req)}</span></span>
+        <span class="meta">${p.min} min</span></${ok ? "a" : "div"}>`;
+    }).join("")}</div>`;
+}
+function viewProject(id) {
+  const p = PROJECT[id];
+  if (!unlocked(p)) { go("projets"); return; }
+  const done = S.projects[id]?.done;
+  main.innerHTML = `<a class="back" href="#projets">${ICON.left} Projets</a>
+    <header class="lesson-head"><p class="label">Projet · ${p.min} min${done ? " · réussi" : ""}</p><h1>${esc(p.title)}</h1><p class="goal">${esc(p.intro)}</p></header>
+    <section class="sec"><p class="label">Consignes</p><ul class="rules">${p.rules.map(r => `<li><span>${r}</span></li>`).join("")}</ul></section>
+    <section class="sec"><p class="label">Tests</p><div class="twrap"><table class="ttable"><thead><tr><th>Entrées</th><th>Résultat attendu</th></tr></thead><tbody>
+      ${p.tests.map(t => `<tr><td>${esc(t.in.join("\n"))}</td><td>${esc(t.out)}${t.bonus ? "  (bonus)" : ""}</td></tr>`).join("")}</tbody></table></div>
+      ${p.bonusText ? `<p class="small muted">${p.bonusText}</p>` : ""}</section>
+    <div class="exbox" id="pjbox"></div>`;
+  mountCode($("#pjbox"), Object.assign({}, p, { q: "", title: "", rules: true }), "proj:" + id, r => {
+    const first = !S.projects[id]?.done;
+    S.projects[id] = { done: S.projects[id]?.done || today(), helped: r.helped, bonus: r.bonus };
+    day().project = true;
+    if (first) addXP(r.helped ? 25 : 50); else save();
+  }, null);
+}
+
+/* ================= circuit ================= */
+function viewCircuit() {
+  const per = CH.subjects.map(s => { const ls = CH.lessons.filter(l => l.s === s.id); return { s, ls, done: ls.filter(l => S.lessons[l.id]).length }; });
+  const stations = per.map(({ s, ls, done }) => {
+    const r = 18, c = 2 * Math.PI * r, p = ls.length ? done / ls.length : 0;
+    return `<a class="station s-${s.id} ${p === 1 ? "full" : ""}" href="#sub-${s.id}" style="--sc:var(--s-${s.id})" aria-label="${esc(s.long)} : ${done} leçons sur ${ls.length}">
+      <svg viewBox="0 0 46 46"><circle class="pad" cx="23" cy="23" r="${r}"/>${p > 0 ? `<circle class="arc" cx="23" cy="23" r="${r}" stroke-dasharray="${(c * p).toFixed(1)} ${c.toFixed(1)}"/>` : ""}</svg>
+      <span class="nm">${esc(s.name)}</span><span class="ct">${done}/${ls.length}</span></a>`;
+  }).join("");
+  const nxt = nextLesson();
+  const t = today();
+  main.innerHTML = `<div><p class="label">Circuit vers la L2 / L3</p><h1>Ta progression</h1></div>
+    <div class="card"><div class="circuit">${stations}</div></div>
+    ${nxt ? `<p class="note">Prochaine leçon conseillée : <a href="#lecon-${nxt.id}">${esc(nxt.title)}</a>. Tu peux aussi ouvrir n'importe quelle leçon ci-dessous.</p>` : ""}
+    ${per.map(({ s, ls }) => ls.length ? `<section class="subject s-${s.id}" id="sub-${s.id}"><h2>${esc(s.long)}</h2><div>
+      ${ls.map(l => { const d = S.lessons[l.id]; return `<a class="lrow" href="#lecon-${l.id}"><span class="st ${d ? "ok" : ""}">${d ? ICON.check : ""}</span><span class="t"><b>${esc(l.title)}</b><span>${esc(l.goal)}</span></span><span class="meta">${d ? d.score + "/" + d.total : l.min + " min"}</span></a>`; }).join("")}
+      </div></section>` : "").join("")}
+    <section class="card stack"><h2>Feuille de route L2 / L3</h2>
+      <p class="small muted">✓ acquis · ~ en cours · ○ à venir. Les éléments à venir arriveront au fil des semaines.</p>
+      ${CH.roadmap.map(g => `<div class="stack s-${g.s}" style="gap:8px"><h3 style="color:var(--sc)">${esc(SUBJ[g.s].long)}</h3><ul class="road">
+        ${g.items.map(it => { const ls = it.lessons || []; const nd = ls.filter(id => S.lessons[id]).length; const st = it.done || (ls.length && nd === ls.length) ? "ok" : nd ? "wip" : "todo";
+          return `<li class="${st === "todo" ? "todo-row" : ""}"><span class="mk ${st}">${st === "ok" ? "✓" : st === "wip" ? "~" : "○"}</span><span>${esc(it.t)}${ls.length && st !== "ok" ? ` <span class="muted small">(${nd}/${ls.length})</span>` : ""}</span></li>`; }).join("")}
+      </ul></div>`).join("")}
+    </section>
+    <section class="card stack"><h2>Jalons</h2><div class="mile">${CH.milestones.map(m => `<span class="dd">${m.date >= t ? "J-" + daysBetween(t, m.date) : "passé"}</span><span>${esc(m.label)} <span class="muted small">· ${esc(longDate(m.date))} ${m.date.slice(0, 4)}</span></span>`).join("")}</div></section>`;
+  $$(".station", main).forEach(a => a.addEventListener("click", e => { e.preventDefault(); const el = document.getElementById(a.getAttribute("href").slice(1)); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); }));
+}
+
+/* ================= notes ================= */
+function viewNotes() {
+  main.innerHTML = `<div><p class="label">À relire dans le train</p><h1>Fiches</h1></div>
+    <p class="muted">Ce que tu sais déjà, puis les notions de chaque leçon terminée. Ton ancien <a href="https://claude.ai/artifact/4eiVK7hreCs7vTnWekTH2y" target="_blank" rel="noopener">carnet d'informatique</a> reste disponible, avec tout le détail sur le binaire, le CA2 et les flottants.</p>
+    ${CH.subjects.map(s => {
+      const seed = CH.seedCards.filter(c => c.s === s.id);
+      const ls = CH.lessons.filter(l => l.s === s.id && S.lessons[l.id]);
+      if (!seed.length && !ls.length) return "";
+      return `<details class="fold s-${s.id}"><summary><span>${chip(s.id)} ${esc(s.long)}</span>${ICON.chev}</summary><div class="fold-body">
+        ${seed.length ? `<div class="stack" style="gap:8px"><p class="label">Déjà acquis</p><div class="qa">${seed.map(c => `<div><b>${esc(c.q)}</b><span>${esc(c.a)}</span></div>`).join("")}</div></div>` : ""}
+        ${ls.map(l => `<div class="stack" style="gap:8px"><h3>${esc(l.title)}</h3><div class="qa">${l.cards.map(c => `<div><b>${esc(c.q)}</b><span>${esc(c.a)}</span></div>`).join("")}</div>${l.code ? `<pre>${esc(l.code)}</pre>` : l.pre ? `<pre>${esc(l.pre)}</pre>` : ""}</div>`).join("")}
+      </div></details>`;
+    }).join("")}`;
+}
+
+/* ================= settings ================= */
+let confirmReset = false, importAsk = null;
+const encodeState = () => btoa(unescape(encodeURIComponent(JSON.stringify(S))));
+function decodeState(code) { try { const o = JSON.parse(decodeURIComponent(escape(atob(String(code).replace(/\s+/g, ""))))); return o && o.v === 1 && o.cards ? o : null; } catch (e) { return null; } }
+function viewSettings() {
+  const st = { online: "Ta progression est enregistrée en ligne : tu la retrouves sur tous tes appareils, et Claude peut la lire pour adapter tes leçons.", local: "Ta progression est enregistrée dans ce navigateur, sur cet appareil. Pour changer d'appareil ou faire le point avec Claude, utilise ton code de progression ci-dessous.", readonly: "Ta progression ne peut pas être enregistrée en ligne depuis ce compte : elle reste sur cet appareil." }[storeStatus];
+  const nDone = Object.keys(S.lessons).length;
+  main.innerHTML = `<a class="back" href="#aujourdhui">${ICON.left} Aujourd'hui</a><h1>Réglages</h1>
+    <section class="card stack"><h2>Durée de la mission</h2>
+      <p class="muted small">Change le nombre de cartes de révision par jour et ton objectif d'XP.</p>
+      <div class="seg" role="group" aria-label="Minutes par jour">${[10, 15, 20].map(m => `<button type="button" data-m="${m}" aria-pressed="${S.settings.minutes === m}">${m} min</button>`).join("")}</div></section>
+    <section class="card stack"><h2>Série et joker</h2>
+      <p class="small">Un jour compte dans ta série dès que tu fais tes révisions, une leçon ou un projet. Chaque semaine, un joker protège automatiquement ta série si tu rates un seul jour.</p>
+      <p class="small muted">Série actuelle : ${streak()} jour${streak() > 1 ? "s" : ""} · ${nDone} leçon${nDone > 1 ? "s" : ""} terminée${nDone > 1 ? "s" : ""} · joker ${jokerFree() ? "disponible" : "utilisé cette semaine"}.</p></section>
+    <section class="card stack"><h2>Sauvegarde</h2><p class="small">${st}</p></section>
+    <section class="card stack"><h2>Code de progression</h2>
+      <p class="small">Pour passer d'un appareil à l'autre, ou pour que Claude fasse le point avec toi : copie ton code, puis colle-le sur l'autre appareil ou dans ta conversation avec Claude.</p>
+      <div class="row"><button type="button" class="btn ghost" id="ex-copy">Copier mon code</button></div>
+      <textarea class="inputs" id="ex-code" readonly hidden aria-label="Ton code de progression"></textarea>
+      <label class="small muted" for="im-code">Importer un code (remplace la progression de cet appareil)</label>
+      <textarea class="inputs" id="im-code" spellcheck="false" placeholder="Colle ici un code de progression"></textarea>
+      ${importAsk ? `<div class="confirm"><p class="small"><b>Remplacer la progression de cet appareil ?</b> ${esc(importAsk.summary)}</p><div class="row"><button type="button" class="btn" id="im-yes">Oui, importer</button><button type="button" class="btn ghost" id="im-no">Annuler</button></div></div>` : `<div class="row"><button type="button" class="btn ghost" id="im-go">Importer</button></div>`}
+      <p class="small" id="im-msg" role="status"></p></section>
+    <section class="card stack"><h2>Tout recommencer</h2>
+      ${confirmReset ? `<div class="confirm"><p class="small"><b>Effacer toute ta progression ?</b> Série, leçons, cartes et projets seront remis à zéro.</p><div class="row"><button type="button" class="btn" id="rs-yes" style="background:var(--bad);color:#fff">Oui, tout effacer</button><button type="button" class="btn ghost" id="rs-no">Annuler</button></div></div>` : `<div><button type="button" class="btn ghost" id="rs">Réinitialiser la progression</button></div>`}</section>`;
+  $$("[data-m]", main).forEach(b => b.addEventListener("click", () => { S.settings.minutes = +b.dataset.m; const d = day(); delete d.revTarget; save(); viewSettings(); renderStats(); toast("Mission : " + b.dataset.m + " min"); }));
+  const rs = $("#rs"); if (rs) rs.addEventListener("click", () => { confirmReset = true; viewSettings(); });
+  const no = $("#rs-no"); if (no) no.addEventListener("click", () => { confirmReset = false; viewSettings(); });
+  $("#ex-copy").addEventListener("click", () => {
+    const code = encodeState(), ta = $("#ex-code");
+    ta.value = code; ta.hidden = false;
+    const fallback = () => { ta.focus(); ta.select(); toast("Code sélectionné : copie-le"); };
+    try { navigator.clipboard.writeText(code).then(() => toast("Code copié"), fallback); } catch (e) { fallback(); }
+  });
+  const imGo = $("#im-go");
+  if (imGo) imGo.addEventListener("click", () => {
+    const o = decodeState($("#im-code").value);
+    if (!o) { $("#im-msg").textContent = "Ce code n'est pas valide. Vérifie que tu l'as copié en entier."; return; }
+    const n = Object.keys(o.lessons || {}).length;
+    importAsk = { data: o, summary: n + " leçon" + (n > 1 ? "s" : "") + " terminée" + (n > 1 ? "s" : "") + " dans ce code." };
+    viewSettings();
+  });
+  const imNo = $("#im-no"); if (imNo) imNo.addEventListener("click", () => { importAsk = null; viewSettings(); });
+  const imYes = $("#im-yes"); if (imYes) imYes.addEventListener("click", () => { S = normalize(importAsk.data); importAsk = null; save(); RV = null; LS = null; toast("Progression importée"); go("aujourdhui"); });
+  const yes = $("#rs-yes"); if (yes) yes.addEventListener("click", () => { confirmReset = false; S = freshState(); drafts = {}; try { localStorage.removeItem(DRAFT_KEY); } catch (e) {} save(); RV = null; LS = null; toast("Progression effacée"); go("aujourdhui"); });
+}
+
+/* ================= boot ================= */
+window.addEventListener("hashchange", () => { if (!location.hash.startsWith("#revisions")) RV = null; route(); window.scrollTo(0, 0); });
+route();
+connectStore();
+setTimeout(() => { ensureSkulpt().catch(() => {}); }, 4000);
+let lastDay = today();
+document.addEventListener("visibilitychange", () => { if (!document.hidden && today() !== lastDay) { lastDay = today(); RV = null; route(); } });
+})();
+
+</script>
+
+<script>if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
+</body>
+</html>
