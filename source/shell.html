@@ -286,6 +286,16 @@ a.stat:hover { color: var(--signal); }
 .grade.g0:hover { border-color: var(--bad); color: var(--bad); }
 .grade.g1:hover { border-color: var(--flame); color: var(--flame); }
 .grade.g2:hover { border-color: var(--signal); color: var(--signal); }
+.flash > * { min-width: 0; }
+.explain { display: grid; gap: 4px; padding: 12px 14px; border-radius: 8px; background: var(--surface-2); font-size: .97rem; }
+.minicourse { display: grid; gap: 10px; padding: 14px 16px; border-left: 3px solid var(--sc, var(--signal)); background: var(--bg); border-radius: 0 8px 8px 0; font-size: .95rem; max-width: 66ch; }
+.minicourse code { font-size: .85em; }
+.exlist { display: grid; gap: 10px; }
+.exitem { display: grid; gap: 6px; }
+.exitem pre { margin: 0; }
+.regrade { font-family: var(--f-mono); font-size: .85rem; font-weight: 500; padding: 8px 12px; border-radius: 8px; }
+.regrade.g0 { color: var(--bad); background: var(--bad-soft); }
+.regrade.g1 { color: var(--flame); background: var(--flame-soft); }
 
 /* ---------- fiches / settings ---------- */
 .qa { display: grid; gap: 0; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--surface); }

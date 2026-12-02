@@ -9,7 +9,7 @@ Mon programme d'informatique pour préparer une **L2 ou L3 informatique** : une 
 
 - **Mission du jour** (10, 15 ou 20 minutes) : quelques cartes de révision, puis une leçon (cours court, exemple, pièges, exercices).
 - **Code Python dans le navigateur** grâce à [Skulpt](https://skulpt.org) : chaque exercice de code est vérifié par des tests. L'indice apparaît après un échec, la solution après deux.
-- **Révisions espacées** : une carte revient après 1, 2, 4, 8, 16, 32 puis 64 jours.
+- **Révisions espacées** : une carte revient après 1, 2, 4, 8, 16, 32 puis 64 jours. Chaque réponse est suivie d’une explication, d’un petit cours (« Voir plus ») et d’exemples quand on répond « Raté » ou « Difficile ».
 - **Série de jours** avec un **joker par semaine**, et les révisions seules suffisent à garder la série.
 - **Projets du dimanche** (≈ 30 min), **missions pratiques** sur Linux, **circuit** de progression, **feuille de route L2/L3** et **jalons**.
 - **Matières** : Python, maths pour l'informatique, fonctionnement de l'ordinateur, Linux, réseaux, bases de données.
@@ -22,6 +22,7 @@ Le site s'installe sur l'écran d'accueil du téléphone (« Ajouter à l'écran
 |---|---|
 | `index.html`, `sw.js`, `manifest.webmanifest`, icônes | Le site publié (fichiers générés) |
 | `source/content.js` | Le contenu : leçons, projets, cartes, feuille de route |
+| `source/explain.js` | Les explications des cartes : explication, exemples et petit cours |
 | `source/app.js`, `source/shell.html` | L'application : interface, styles, moteur |
 | `source/build.js` | Génère le site (ou la version artefact avec `--artifact`) |
 | `source/verify.js` | Vérifie que chaque solution passe ses tests avec Python |

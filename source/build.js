@@ -4,7 +4,7 @@
 const fs = require("fs"), path = require("path"), crypto = require("crypto");
 const src = __dirname, root = path.join(src, "..");
 const read = f => fs.readFileSync(path.join(src, f), "utf8");
-const content = read("content.js"), app = read("app.js"), shell = read("shell.html");
+const content = read("content.js") + "\n" + read("explain.js"), app = read("app.js"), shell = read("shell.html");
 for (const [n, s] of [["content.js", content], ["app.js", app]]) if (/<\/script/i.test(s)) throw new Error(n + " contient </script");
 const body = shell.replace("/*CONTENT*/", () => content).replace("/*APP*/", () => app);
 const SKULPT = ["https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt.min.js", "https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt-stdlib.js"];

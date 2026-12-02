@@ -366,22 +366,56 @@ function viewReview() {
     $("#rv-more").addEventListener("click", () => { RV = null; viewReviewForce(); });
     RV = null; return;
   }
-  const id = RV.queue[RV.i], c = CARD[id];
-  main.innerHTML = `<a class="back" href="#aujourdhui">${ICON.left} Aujourd'hui</a>
-    <div class="row" style="justify-content:space-between"><h1>Révisions</h1><span class="label">${RV.i + 1} / ${RV.queue.length}${RV.extra ? " · en avance" : ""}</span></div>
-    <div class="flash">
-      <div>${chip(c.s)}</div>
-      <p class="front">${esc(c.q)}</p>
-      ${RV.shown ? `<div class="backside">${esc(c.a)}</div>
+  const id = RV.queue[RV.i], c = CARD[id], E = (CH.explain || {})[id];
+  const graded = RV.graded != null;
+  /* explication courte, visible dès que la réponse est affichée */
+  const explainHtml = E ? `<div class="explain"><p class="label">Explication</p><p>${esc(E.exp)}</p></div>` : "";
+  /* petit cours, déplié avec « Voir plus » */
+  const courseHtml = E ? `<div class="minicourse" id="rv-course" ${RV.more ? "" : "hidden"}>
+      <p class="label">Le petit cours</p>
+      ${E.more.map(p => `<p>${p}</p>`).join("")}
+      ${c.from ? `<a class="small" href="#lecon-${c.from}">Revoir la leçon complète : ${esc(LESSON[c.from].title)}</a>` : ""}
+    </div>
+    <div><button type="button" class="btn ghost small" id="rv-more-btn" aria-expanded="${RV.more ? "true" : "false"}" aria-controls="rv-course">${RV.more ? "Voir moins" : "Voir plus"}</button></div>` : "";
+  /* exemples, après Raté ou Difficile */
+  const examplesHtml = E && graded ? `<div class="exlist"><p class="label">Exemples</p>
+      ${E.ex.map(x => `<div class="exitem"><pre>${esc(x.c)}</pre>${x.out != null ? `<p class="small muted">Ce que Python affiche :</p><div class="console">${esc(x.out)}</div>` : ""}${x.n ? `<p class="small">${esc(x.n)}</p>` : ""}</div>`).join("")}
+    </div>` : "";
+  let bottom;
+  if (!RV.shown) bottom = `<p class="small muted">Réponds dans ta tête, puis vérifie.</p><div><button type="button" class="btn" id="rv-show">Afficher la réponse</button></div>`;
+  else if (!graded) bottom = `<div class="backside">${esc(c.a)}</div>${explainHtml}${courseHtml}
         <p class="small muted">Tu avais la bonne réponse ?</p>
         <div class="grades">
           <button type="button" class="grade g0" data-g="0">Raté<span>revient demain</span></button>
           <button type="button" class="grade g1" data-g="1">Difficile<span>revient bientôt</span></button>
           <button type="button" class="grade g2" data-g="2">Facile<span>plus tard</span></button>
-        </div>` : `<p class="small muted">Réponds dans ta tête, puis vérifie.</p><div><button type="button" class="btn" id="rv-show">Afficher la réponse</button></div>`}
+        </div>`;
+  else bottom = `<div class="backside">${esc(c.a)}</div>
+        <div class="regrade ${RV.graded === 0 ? "g0" : "g1"}">${RV.graded === 0 ? "Raté : cette carte revient demain." : "Difficile : cette carte revient bientôt."} On reprend ensemble.</div>
+        ${explainHtml}${examplesHtml}${courseHtml}
+        <div class="row"><button type="button" class="btn" id="rv-next">${RV.i + 1 < RV.queue.length ? "Carte suivante" : "Terminer"}</button></div>`;
+  main.innerHTML = `<a class="back" href="#aujourdhui">${ICON.left} Aujourd'hui</a>
+    <div class="row" style="justify-content:space-between"><h1>Révisions</h1><span class="label">${RV.i + 1} / ${RV.queue.length}${RV.extra ? " · en avance" : ""}</span></div>
+    <div class="flash s-${c.s}">
+      <div>${chip(c.s)}</div>
+      <p class="front">${esc(c.q)}</p>
+      ${bottom}
     </div>`;
   if (!RV.shown) { const b = $("#rv-show"); b.addEventListener("click", () => { RV.shown = true; viewReview(); }); b.focus(); }
+  const mb = $("#rv-more-btn");
+  if (mb) mb.addEventListener("click", () => {
+    RV.more = !RV.more;
+    $("#rv-course").hidden = !RV.more;
+    mb.textContent = RV.more ? "Voir moins" : "Voir plus";
+    mb.setAttribute("aria-expanded", RV.more ? "true" : "false");
+  });
   $$(".grade", main).forEach(b => b.addEventListener("click", () => gradeCard(id, +b.dataset.g)));
+  const nx = $("#rv-next");
+  if (nx) { nx.addEventListener("click", nextCard); nx.focus({ preventScroll: true }); }
+}
+function nextCard() {
+  RV.i++; RV.shown = false; RV.graded = null; RV.more = false;
+  viewReview(); window.scrollTo(0, 0);
 }
 function viewReviewForce() {
   const due = dueCards();
@@ -396,9 +430,11 @@ function gradeCard(id, g) {
   else { c.box = Math.min(c.box + 1, 6); c.due = addDays(today(), INTERVALS[c.box]); }
   S.cards[id] = c;
   day().rev += 1;
-  RV.done++; RV.i++; RV.shown = false;
+  RV.done++;
   addXP(2);
-  viewReview();
+  /* Facile : carte suivante. Raté ou Difficile : on affiche l'explication et des exemples avant de continuer. */
+  if (g === 2 || !(CH.explain && CH.explain[id])) nextCard();
+  else { RV.graded = g; viewReview(); }
 }
 
 /* ================= exercises ================= */

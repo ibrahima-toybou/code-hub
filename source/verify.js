@@ -3,6 +3,7 @@
 const fs = require("fs"), path = require("path"), vm = require("vm"), { spawnSync } = require("child_process");
 global.window = global;
 vm.runInThisContext(fs.readFileSync(path.join(__dirname, "content.js"), "utf8"));
+vm.runInThisContext(fs.readFileSync(path.join(__dirname, "explain.js"), "utf8"));
 const norm = s => s.replace(/\r/g, "").split("\n").map(l => l.replace(/\s+$/, "")).join("\n").replace(/\n+$/, "");
 let bad = 0, n = 0;
 const items = [];
@@ -18,5 +19,19 @@ for (const [id, e] of items) for (const t of e.tests) {
 const ids = new Set();
 for (const l of CH.lessons) { if (ids.has(l.id)) { bad++; console.log("id en double", l.id); } ids.add(l.id); if (!CH.subjects.some(s => s.id === l.s)) { bad++; console.log("matière inconnue", l.id); } }
 for (const p of CH.projects) for (const a of p.after) if (!ids.has(a)) { bad++; console.log("prérequis inconnu", p.id, a); }
+// Explications des cartes : chaque carte en a une, et chaque exemple Python donne la sortie annoncée.
+const cardIds = CH.seedCards.map(c => c.id).concat(...CH.lessons.map(l => l.cards.map((_, i) => l.id + ":" + i)));
+let nex = 0;
+for (const id of cardIds) {
+  const e = CH.explain[id];
+  if (!e || !e.exp || !Array.isArray(e.ex) || !e.ex.length || !Array.isArray(e.more) || !e.more.length) { bad++; console.log("explication manquante ou incomplète", id); continue; }
+  for (const x of e.ex) if (x.out != null) {
+    nex++;
+    const r = spawnSync("python3", ["-c", x.c], { encoding: "utf8" });
+    if (r.status !== 0 || norm(r.stdout) !== norm(x.out)) { bad++; console.log("EXEMPLE FAUX", id, JSON.stringify(r.stdout), r.stderr.slice(-200)); }
+  }
+}
+for (const id in CH.explain) if (!cardIds.includes(id)) { bad++; console.log("explication sans carte", id); }
+console.log(`${cardIds.length} cartes expliquées, ${nex} exemples Python vérifiés`);
 console.log(`${n} tests, ${CH.lessons.length} leçons, ${CH.projects.length} projets : ${bad ? bad + " problème(s)" : "tout est bon"}`);
 process.exit(bad ? 1 : 0);

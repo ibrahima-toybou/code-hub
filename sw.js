@@ -1,5 +1,5 @@
 // Code Hub : fonctionnement hors connexion. Généré par source/build.js
-const CACHE = "codehub-ba760dbcc9";
+const CACHE = "codehub-6df294e91f";
 const ASSETS = ["./","index.html","manifest.webmanifest","icon.svg","icon-192.png","icon-512.png","apple-touch-icon.png"];
 const PYTHON = ["https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt.min.js","https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt-stdlib.js"];
 self.addEventListener("install", e => {
