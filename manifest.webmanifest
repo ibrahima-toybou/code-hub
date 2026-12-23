@@ -1,7 +1,7 @@
 {
   "name": "Code Hub",
   "short_name": "Code Hub",
-  "description": "Mon programme d'informatique vers la L2/L3 : une mission de 15 minutes par jour, révisions espacées, leçons, code Python exécuté dans la page et projets.",
+  "description": "Mon programme d'informatique et de cybersécurité vers une école d'ingé : une mission de 15 minutes par jour, révisions espacées, leçons, code Python exécuté dans la page et projets.",
   "lang": "fr",
   "start_url": "./",
   "scope": "./",

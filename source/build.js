@@ -4,7 +4,7 @@
 const fs = require("fs"), path = require("path"), crypto = require("crypto");
 const src = __dirname, root = path.join(src, "..");
 const read = f => fs.readFileSync(path.join(src, f), "utf8");
-const content = read("content.js") + "\n" + read("explain.js"), app = read("app.js"), shell = read("shell.html");
+const content = read("content.js") + "\n" + read("explain.js") + "\n" + read("cyber.js"), app = read("app.js"), shell = read("shell.html");
 for (const [n, s] of [["content.js", content], ["app.js", app]]) if (/<\/script/i.test(s)) throw new Error(n + " contient </script");
 const body = shell.replace("/*CONTENT*/", () => content).replace("/*APP*/", () => app);
 const SKULPT = ["https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt.min.js", "https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt-stdlib.js"];
@@ -16,7 +16,7 @@ if (ai > -1) {
   process.exit(0);
 }
 
-const desc = "Mon programme d'informatique vers la L2/L3 : une mission de 15 minutes par jour, révisions espacées, leçons, code Python exécuté dans la page et projets.";
+const desc = "Mon programme d'informatique et de cybersécurité vers une école d'ingé : une mission de 15 minutes par jour, révisions espacées, leçons, code Python exécuté dans la page et projets.";
 const siteBody = body.replace(/<meta name="claude:viewport-fit-sides"[^>]*>\n?/, () => "").replace(/<title>[^<]*<\/title>\n?/, () => "");
 const html = `<!doctype html>
 <html lang="fr">
@@ -39,7 +39,23 @@ const html = `<!doctype html>
 </head>
 <body>
 ${siteBody}
-<script>if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
+<script>
+if ("serviceWorker" in navigator) window.addEventListener("load", () => {
+  let had = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register("sw.js").then(reg => {
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) reg.update().catch(() => {}); });
+  }).catch(() => {});
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (!had) { had = true; return; }
+    if (document.querySelector(".update-bar")) return;
+    const b = document.createElement("div");
+    b.className = "update-bar"; b.setAttribute("role", "status");
+    b.innerHTML = 'Nouvelle version de Code Hub. <button type="button">Recharger</button>';
+    b.querySelector("button").addEventListener("click", () => location.reload());
+    document.body.appendChild(b);
+  });
+});
+</script>
 </body>
 </html>
 `;

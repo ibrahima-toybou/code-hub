@@ -12,7 +12,8 @@ Mon programme d'informatique pour préparer une **L2 ou L3 informatique** : une 
 - **Révisions espacées** : une carte revient après 1, 2, 4, 8, 16, 32 puis 64 jours. Chaque réponse est suivie d’une explication, d’un petit cours (« Voir plus ») et d’exemples quand on répond « Raté » ou « Difficile ».
 - **Série de jours** avec un **joker par semaine**, et les révisions seules suffisent à garder la série.
 - **Projets du dimanche** (≈ 30 min), **missions pratiques** sur Linux, **circuit** de progression, **feuille de route L2/L3** et **jalons**.
-- **Matières** : Python, maths pour l'informatique, fonctionnement de l'ordinateur, Linux, réseaux, bases de données.
+- **Matières** : Python, maths pour l’informatique, fonctionnement de l’ordinateur, Linux, réseaux, bases de données, cybersécurité.
+- **Cybersécurité** : un flash de culture chaque jour (3 notions et une question qui rejoint les révisions), et deux séances TryHackMe par semaine (jours réglables) avec un journal pour les dossiers et les entretiens.
 
 Le site s'installe sur l'écran d'accueil du téléphone (« Ajouter à l'écran d'accueil ») et fonctionne hors connexion après la première visite, Python compris. La progression est gardée dans le navigateur de chaque appareil ; le **code de progression** (Réglages) permet de la transférer d'un appareil à l'autre ou de l'envoyer à Claude pour faire le point.
 
@@ -22,6 +23,7 @@ Le site s'installe sur l'écran d'accueil du téléphone (« Ajouter à l'écran
 |---|---|
 | `index.html`, `sw.js`, `manifest.webmanifest`, icônes | Le site publié (fichiers générés) |
 | `source/content.js` | Le contenu : leçons, projets, cartes, feuille de route |
+| `source/cyber.js` | La cybersécurité : flashs de culture quotidiens et séances TryHackMe |
 | `source/explain.js` | Les explications des cartes : explication, exemples et petit cours |
 | `source/app.js`, `source/shell.html` | L'application : interface, styles, moteur |
 | `source/build.js` | Génère le site (ou la version artefact avec `--artifact`) |

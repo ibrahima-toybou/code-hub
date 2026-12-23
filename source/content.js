@@ -783,7 +783,10 @@ CH.roadmap = [
 ];
 
 CH.milestones = [
-  { date: "2027-01-15", label: "Vérifier les dates de candidature des universités" },
-  { date: "2027-01-31", label: "Point d'étape : viser la L2 ou la L3 ?" },
-  { date: "2027-03-15", label: "Candidatures (souvent sur eCandidat, dates propres à chaque fac)" }
+  { date: "2027-01-08", label: "Rendez-vous avec l'assistante sociale du Crous : bourse et aides possibles dans ta situation" },
+  { date: "2027-01-31", label: "Liste de 8 à 10 écoles d'ingé cyber (et la L3 en plan B), avec leurs dates et leurs aides" },
+  { date: "2027-03-02", label: "Ouverture probable du dossier social étudiant (date à confirmer sur messervices.etudiant.gouv.fr)" },
+  { date: "2027-03-31", label: "Dossiers de candidature bouclés" },
+  { date: "2027-04-15", label: "Entretiens d'admission (avril et mai) : prépare ton histoire, du développement à la cyber" },
+  { date: "2027-05-31", label: "Date limite probable du dossier social étudiant (à confirmer)" }
 ];

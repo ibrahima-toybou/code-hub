@@ -4,6 +4,7 @@ const fs = require("fs"), path = require("path"), vm = require("vm"), { spawnSyn
 global.window = global;
 vm.runInThisContext(fs.readFileSync(path.join(__dirname, "content.js"), "utf8"));
 vm.runInThisContext(fs.readFileSync(path.join(__dirname, "explain.js"), "utf8"));
+vm.runInThisContext(fs.readFileSync(path.join(__dirname, "cyber.js"), "utf8"));
 const norm = s => s.replace(/\r/g, "").split("\n").map(l => l.replace(/\s+$/, "")).join("\n").replace(/\n+$/, "");
 let bad = 0, n = 0;
 const items = [];
@@ -32,6 +33,13 @@ for (const id of cardIds) {
   }
 }
 for (const id in CH.explain) if (!cardIds.includes(id)) { bad++; console.log("explication sans carte", id); }
+const fids = new Set();
+for (const f of CH.cyberFlashes) {
+  if (fids.has(f.id)) { bad++; console.log("flash en double", f.id); } fids.add(f.id);
+  if (!f.theme || !f.q || !f.a || !f.why || !Array.isArray(f.items) || f.items.length < 2 || f.items.length > 5 || f.items.some(i => !i.t || !i.d)) { bad++; console.log("flash incomplet", f.id); }
+}
+if (!CH.thm || !CH.thm.path || !CH.thm.tips.length) { bad++; console.log("programme TryHackMe incomplet"); }
+console.log(`${CH.cyberFlashes.length} flashs cyber`);
 console.log(`${cardIds.length} cartes expliquées, ${nex} exemples Python vérifiés`);
 console.log(`${n} tests, ${CH.lessons.length} leçons, ${CH.projects.length} projets : ${bad ? bad + " problème(s)" : "tout est bon"}`);
 process.exit(bad ? 1 : 0);

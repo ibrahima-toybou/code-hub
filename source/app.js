@@ -31,6 +31,8 @@ const ICON = {
   chev: '<svg class="ic" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>',
   left: '<svg class="ic" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>',
   play: '<svg class="ic" viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z"/></svg>',
+  cyber: '<svg class="ic" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.3 8.3-8 9-4.7-.7-8-4.5-8-9V6z"/><circle cx="12" cy="11" r="2"/><path d="M12 13v3"/></svg>',
+  spark: '<svg class="ic" viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/></svg>',
   lock: '<svg class="ic" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>'
 };
 
@@ -43,6 +45,8 @@ const chip = s => `<span class="chip s-${s}">${esc(SUBJ[s].name)}</span>`;
 const CARD = {};
 CH.seedCards.forEach(c => { CARD[c.id] = { q: c.q, a: c.a, s: c.s, from: null }; });
 CH.lessons.forEach(l => l.cards.forEach((c, i) => { CARD[l.id + ":" + i] = { q: c.q, a: c.a, s: l.s, from: l.id }; }));
+const FLASH = CH.cyberFlashes || [];
+FLASH.forEach(f => { CARD["cy:" + f.id] = { q: f.q, a: f.a, s: "cyber", from: null, flash: f.id }; });
 
 /* ================= state ================= */
 const LS_KEY = "codehub-v1";
@@ -54,12 +58,16 @@ function freshState() {
   const t = today();
   const cards = {};
   CH.seedCards.forEach((c, i) => { cards[c.id] = { box: 1, due: addDays(t, Math.floor(i / 4)) }; });
-  return { v: 1, created: t, updatedAt: 0, settings: { minutes: 15 }, lessons: {}, projects: {}, cards, days: {}, jokers: [] };
+  return { v: 1, created: t, updatedAt: 0, settings: { minutes: 15, thmDays: [3, 6], thmUser: "" }, lessons: {}, projects: {}, cards, days: {}, jokers: [], cyber: { flashes: {}, sessions: [] } };
 }
 function normalize(s) {
   const f = freshState();
   s = s && typeof s === "object" ? s : f;
-  s.settings = Object.assign({ minutes: 15 }, s.settings || {});
+  s.settings = Object.assign({ minutes: 15, thmDays: [3, 6], thmUser: "" }, s.settings || {});
+  if (!Array.isArray(s.settings.thmDays) || !s.settings.thmDays.length) s.settings.thmDays = [3, 6];
+  if (!s.cyber || typeof s.cyber !== "object") s.cyber = {};
+  if (!s.cyber.flashes || typeof s.cyber.flashes !== "object") s.cyber.flashes = {};
+  if (!Array.isArray(s.cyber.sessions)) s.cyber.sessions = [];
   for (const k of ["lessons", "projects", "cards", "days"]) if (!s[k] || typeof s[k] !== "object") s[k] = {};
   if (!Array.isArray(s.jokers)) s.jokers = [];
   for (const id in f.cards) if (!s.cards[id]) s.cards[id] = f.cards[id];
@@ -109,7 +117,7 @@ async function connectStore() {
 /* ================= progress logic ================= */
 function day(k = today()) { if (!S.days[k]) S.days[k] = { xp: 0, rev: 0, lessons: [] }; return S.days[k]; }
 const peekDay = k => S.days[k] || { xp: 0, rev: 0, lessons: [] };
-const validated = k => { const d = peekDay(k); return d.rev > 0 || (d.lessons && d.lessons.length > 0) || !!d.project; };
+const validated = k => { const d = peekDay(k); return d.rev > 0 || (d.lessons && d.lessons.length > 0) || !!d.project || !!d.flash || !!d.thm; };
 const firstActive = () => Object.keys(S.days).filter(validated).sort()[0] || null;
 const goalXP = () => S.settings.minutes * 3;
 
@@ -149,6 +157,22 @@ const nextLesson = (skip = 0) => CH.lessons.filter(l => !S.lessons[l.id])[skip] 
 const todayLessonId = () => { const d = peekDay(today()); return d.lessons && d.lessons[0]; };
 const unlocked = p => p.after.every(id => S.lessons[id]);
 const nextProject = () => CH.projects.find(p => unlocked(p) && !S.projects[p.id]?.done) || null;
+
+/* cyber : flashs et séances TryHackMe (ajoutés le 23 décembre 2026) */
+const CYBER_START = "2026-12-23";
+const nextFlash = () => FLASH.find(f => !S.cyber.flashes[f.id]) || null;
+const flashCount = () => FLASH.filter(f => S.cyber.flashes[f.id]).length;
+const isThmDay = k => S.settings.thmDays.includes(parseKey(k).getDay());
+function thmStatus(k = today()) {
+  const wk = weekKey(k), quota = S.settings.thmDays.length;
+  const done = S.cyber.sessions.filter(x => weekKey(x.date) === wk).length;
+  let due = 0;
+  for (let i = 0; i < 7; i++) { const dk = addDays(wk, i); if (dk <= k && isThmDay(dk)) due++; }
+  const doneToday = S.cyber.sessions.some(x => x.date === k);
+  const scheduled = isThmDay(k);
+  return { quota, done, doneToday, scheduled, main: scheduled && (doneToday || done < quota), late: !scheduled && !doneToday && done < due };
+}
+const dayNames = arr => { const n = arr.slice().sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7)).map(i => WD_LONG[i]); return n.length > 1 ? n.slice(0, -1).join(", ") + " et " + n[n.length - 1] : n.join(""); };
 
 /* ================= Python runner (Skulpt) ================= */
 const SK_URLS = ["https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt.min.js", "https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt-stdlib.js"];
@@ -210,6 +234,7 @@ const TABS = [
   ["aujourdhui", "Aujourd'hui", "today"],
   ["circuit", "Circuit", "circuit"],
   ["revisions", "Révisions", "review"],
+  ["cyber", "Cyber", "cyber"],
   ["projets", "Projets", "project"],
   ["fiches", "Fiches", "notes"]
 ];
@@ -242,6 +267,8 @@ function route() {
   else if (h === "revisions") { active = "revisions"; viewReview(); }
   else if (h === "projets") { active = "projets"; viewProjects(); }
   else if (h === "fiches") { active = "fiches"; viewNotes(); }
+  else if (h === "cyber") { active = "cyber"; viewCyber(); }
+  else if (h === "flash") { active = "aujourdhui"; viewFlash(); }
   else if (h === "pratique") { active = "aujourdhui"; viewPractice(); }
   else if (h === "reglages") { active = ""; viewSettings(); }
   else viewToday();
@@ -261,37 +288,63 @@ function viewToday() {
   const lid = todayLessonId();
   const lesson = lid ? LESSON[lid] : nextLesson();
   const lessonDone = !!lid;
-  const missionDone = revDone && lessonDone;
+  const fl = nextFlash();
+  const flashDone = !!d.flash || !fl;
+  const th = thmStatus(t);
   const isSunday = parseKey(t).getDay() === 0;
   const proj = nextProject();
   const n = streak();
   const fresh = !firstActive();
+  const missionDone = revDone && flashDone && (th.main ? th.doneToday : lessonDone);
 
-  let stepsHtml = "";
-  stepsHtml += `<li class="step ${revDone ? "done" : ""}"><span class="box">${revDone ? ICON.check : "1"}</span>
-    <div class="what"><b>Révisions</b><span class="muted">${target === 0 ? "Rien à réviser aujourd'hui" : revDone ? `Fait : ${d.rev} carte${d.rev > 1 ? "s" : ""}` : `${target - d.rev} carte${target - d.rev > 1 ? "s" : ""} · ≈ ${Math.max(1, Math.round(target / 2))} min`}</span></div>
-    <span class="go">${target && !revDone ? `<a class="btn small" href="#revisions">Réviser</a>` : ""}</span></li>`;
-  if (lesson) {
-    const nEx = lesson.exs.length;
-    stepsHtml += `<li class="step ${lessonDone ? "done" : ""}"><span class="box">${lessonDone ? ICON.check : "2"}</span>
-      <div class="what"><span>${chip(lesson.s)}</span><b>${esc(lesson.title)}</b><span class="muted">${lesson.min} min · cours + ${nEx} exercices</span></div>
-      <span class="go"><a class="btn small ${lessonDone ? "ghost" : ""}" href="#lecon-${lesson.id}">${lessonDone ? "Revoir" : "Commencer"}</a></span></li>`;
-  } else {
-    stepsHtml += `<li class="step done"><span class="box">${ICON.check}</span><div class="what"><b>Toutes les leçons sont faites</b><span class="muted">Claude ajoute les suivantes chaque semaine. En attendant : révisions et pratique.</span></div><span class="go"></span></li>`;
+  let num = 0;
+  const step = (done, opt, body, go) => { num++; return `<li class="step ${done ? "done" : ""} ${opt ? "opt" : ""}"><span class="box">${done ? ICON.check : opt ? "+" : num}</span><div class="what">${body}</div><span class="go">${go}</span></li>`; };
+  let stepsHtml = "", minutes = 0;
+  /* 1. révisions */
+  stepsHtml += step(revDone, false,
+    `<b>Révisions</b><span class="muted">${target === 0 ? "Rien à réviser aujourd'hui" : revDone ? `Fait : ${d.rev} carte${d.rev > 1 ? "s" : ""}` : `${target - d.rev} carte${target - d.rev > 1 ? "s" : ""} · ≈ ${Math.max(1, Math.round(target / 2))} min`}</span>`,
+    target && !revDone ? `<a class="btn small" href="#revisions">Réviser</a>` : "");
+  minutes += Math.max(1, Math.round(target / 2));
+  /* 2. flash cyber */
+  const fToday = d.flash ? FLASH.find(f => f.id === d.flash) : fl;
+  if (fToday) {
+    stepsHtml += step(!!d.flash, false,
+      `<span>${chip("cyber")}</span><b>Flash cyber : ${esc(fToday.theme)}</b><span class="muted">${d.flash ? "Lu · la question revient dans tes révisions" : "3 notions · ≈ 2 min"}</span>`,
+      d.flash ? "" : `<a class="btn small" href="#flash">Lire</a>`);
+    minutes += 2;
+  }
+  /* 3. TryHackMe les jours prévus, sinon la leçon */
+  const thmStep = opt => step(th.doneToday, opt,
+    `<span>${chip("cyber")}</span><b>${th.doneToday ? "Séance TryHackMe faite" : opt ? "Séance TryHackMe à rattraper" : "Séance TryHackMe"}</b><span class="muted">${th.doneToday ? "Notée dans ton journal" : `≈ 30 min · ${Math.min(th.done, th.quota)}/${th.quota} cette semaine${opt ? " · facultatif aujourd'hui" : ""}`}</span>`,
+    `<a class="btn small ${th.doneToday || opt ? "ghost" : ""}" href="#cyber">${th.doneToday ? "Journal" : "Ouvrir"}</a>`);
+  if (th.main) { stepsHtml += thmStep(false); minutes += 30; }
+  else {
+    if (lesson) {
+      stepsHtml += step(lessonDone, false,
+        `<span>${chip(lesson.s)}</span><b>${esc(lesson.title)}</b><span class="muted">${lesson.min} min · cours + ${lesson.exs.length} exercices</span>`,
+        `<a class="btn small ${lessonDone ? "ghost" : ""}" href="#lecon-${lesson.id}">${lessonDone ? "Revoir" : "Commencer"}</a>`);
+      minutes += lesson.min;
+    } else {
+      stepsHtml += step(true, false, `<b>Toutes les leçons sont faites</b><span class="muted">Claude ajoute les suivantes au prochain point. En attendant : révisions et pratique.</span>`, "");
+    }
+    if (th.late || (th.doneToday && !th.scheduled)) stepsHtml += thmStep(true);
   }
   if (isSunday && proj) {
     const pd = S.projects[proj.id]?.done;
+    num++;
     stepsHtml += `<li class="step opt ${pd ? "done" : ""}"><span class="box">${pd ? ICON.check : "+"}</span>
       <div class="what"><b>Projet du dimanche : ${esc(proj.title)}</b><span class="muted">Facultatif · ${proj.min} min</span></div>
       <span class="go"><a class="btn small ghost" href="#projet-${proj.id}">Ouvrir</a></span></li>`;
   }
 
-  const nl = nextLesson(lessonDone ? 0 : 1);
+  const nl = th.main ? (lesson && !lessonDone ? lesson : nextLesson(lessonDone ? 0 : 1)) : nextLesson(lessonDone ? 0 : 1);
   const practicePool = practiceItems().length;
+  const moreFlash = d.flash && fl;
   const more = `<section class="stack" aria-labelledby="more-h">
     <h2 id="more-h">En forme ? Fais-en plus</h2>
     <div class="more">
-      ${nl ? `<button type="button" data-go="lecon-${nl.id}"><b>Leçon suivante</b><span>${esc(nl.title)} · ${nl.min} min</span></button>` : ""}
+      ${nl ? `<button type="button" data-go="lecon-${nl.id}"><b>${th.main ? "Leçon (bonus)" : "Leçon suivante"}</b><span>${esc(nl.title)} · ${nl.min} min</span></button>` : ""}
+      ${moreFlash ? `<button type="button" data-go="flash"><b>Encore un flash cyber</b><span>${esc(fl.theme)} · 2 min</span></button>` : ""}
       <button type="button" data-go="pratique" ${practicePool ? "" : "disabled"}><b>Plus de pratique</b><span>${practicePool ? "Un exercice de code au hasard parmi tes leçons" : "Disponible après ta première leçon"}</span></button>
       <button type="button" data-go="revisions"><b>Réviser plus</b><span>Des cartes en avance sur le programme</span></button>
       ${proj && !isSunday ? `<button type="button" data-go="projet-${proj.id}"><b>Projet</b><span>${esc(proj.title)} · ${proj.min} min</span></button>` : ""}
@@ -301,16 +354,16 @@ function viewToday() {
   let weekHtml = "";
   for (let i = 0; i < 7; i++) {
     const k = addDays(wk, i), dd = peekDay(k);
-    const full = dd.lessons && dd.lessons.length > 0 && dd.rev >= (dd.revTarget || 0);
+    const full = dd.rev >= (dd.revTarget || 0) && ((dd.lessons && dd.lessons.length > 0) || dd.thm) && (dd.flash || k < CYBER_START);
     let cls = "fut", inner = "";
     if (k <= t) {
-      if (full) { cls = "full"; inner = ICON.check; }
+      if (validated(k) && full) { cls = "full"; inner = ICON.check; }
       else if (validated(k)) { cls = "part"; inner = ICON.check; }
       else if (S.jokers.includes(k)) { cls = "joker"; inner = ICON.shield; }
       else if (k < t) cls = "miss";
       else cls = "";
     }
-    weekHtml += `<div class="d ${cls} ${k === t ? "today" : ""}"><span class="dot">${inner}</span><span class="wd">${WD[parseKey(k).getDay()]}</span></div>`;
+    weekHtml += `<div class="d ${cls} ${k === t ? "today" : ""} ${isThmDay(k) ? "thm" : ""}"><span class="dot">${inner}</span><span class="wd">${WD[parseKey(k).getDay()]}</span></div>`;
   }
   const usedJ = S.jokers.find(j => weekKey(j) === wk);
 
@@ -318,28 +371,123 @@ function viewToday() {
   main.innerHTML = `
     <section class="hero">
       <div><p class="label">${esc(longDate(t))}</p><h1>Mission du jour</h1>
-      <p class="lead">≈ ${S.settings.minutes} min · ${missionDone ? "terminée" : "2 étapes"}</p></div>
+      <p class="lead">${missionDone ? "Terminée" : `≈ ${minutes} min · ${num} étape${num > 1 ? "s" : ""}`}${th.main ? " · jour TryHackMe" : ""}</p></div>
       ${ring(d.xp || 0, goalXP())}
     </section>
     ${fresh ? `<div class="card stack"><h2>Bienvenue sur ton Code Hub</h2>
-      <p>Chaque jour, une mission courte : quelques cartes de révision, puis une leçon avec des exercices, dont du vrai code Python qui s'exécute ici même. Les matières tournent toutes seules.</p>
+      <p>Chaque jour, une mission courte : quelques cartes de révision, un flash de culture cyber, puis une leçon avec des exercices, dont du vrai code Python qui s'exécute ici même. Deux fois par semaine, la leçon laisse sa place à une séance TryHackMe.</p>
       <p class="muted small">Ta série augmente chaque jour où tu travailles. Un joker par semaine la protège si tu rates un jour, et les révisions seules suffisent à la garder les soirs de fatigue.</p></div>` : ""}
     <ol class="steps">${stepsHtml}</ol>
-    ${missionDone ? `<div class="done-banner">${ICON.check}<div><b>Mission accomplie.</b> Ta série est à ${n} jour${n > 1 ? "s" : ""}. Tu peux t'arrêter là, ou continuer ci-dessous.</div></div>` : `<p class="note"><b>Soir de fatigue ?</b> Les révisions seules suffisent à garder ta série.</p>`}
+    ${missionDone ? `<div class="done-banner">${ICON.check}<div><b>Mission accomplie.</b> Ta série est à ${n} jour${n > 1 ? "s" : ""}. Tu peux t'arrêter là, ou continuer ci-dessous.</div></div>` : `<p class="note"><b>Soir de fatigue ?</b> Les révisions ou le flash cyber suffisent à garder ta série.</p>`}
     ${more}
     <div class="grid-2">
       <section class="card">
         <div class="row" style="justify-content:space-between"><h2>Cette semaine</h2><span class="big" style="color:var(--flame)">${n}<span class="small muted"> j</span></span></div>
         <div class="week">${weekHtml}</div>
-        <p class="small muted" style="margin-top:12px">${usedJ ? `Joker utilisé ${esc(longDate(usedJ))}. Le prochain arrive lundi.` : "Joker disponible : si tu rates un jour cette semaine, il protège ta série automatiquement."}</p>
+        <p class="small muted" style="margin-top:12px">Jours soulignés : TryHackMe (${esc(dayNames(S.settings.thmDays))}). ${usedJ ? `Joker utilisé ${esc(longDate(usedJ))}.` : "Joker disponible cette semaine."}</p>
       </section>
       <section class="card stack">
-        <h2>Cap L2 / L3</h2>
+        <h2>Cap école d'ingé cyber</h2>
         ${ms ? `<p><span class="big">${daysBetween(t, ms.date)}</span> <span class="muted">jours avant :</span></p><p>${esc(ms.label)}</p>` : `<p>Tous les jalons sont passés.</p>`}
         <a class="small" href="#circuit">Voir la feuille de route</a>
       </section>
     </div>`;
   $$("[data-go]", main).forEach(b => b.addEventListener("click", () => go(b.dataset.go)));
+}
+
+/* ================= flash cyber ================= */
+let FL = null;
+function viewFlash() {
+  const t = today(), d = peekDay(t);
+  if (!FL) {
+    const f = nextFlash() || (d.flash && FLASH.find(x => x.id === d.flash));
+    FL = f ? { id: f.id, shown: false, done: !!S.cyber.flashes[f.id] } : null;
+  }
+  if (!FL) { main.innerHTML = `<a class="back" href="#aujourdhui">${ICON.left} Aujourd'hui</a><div class="empty"><h1>Tous les flashs sont lus</h1><p>Claude en ajoutera au prochain point. Tu peux les relire dans les Fiches.</p></div>`; return; }
+  const f = FLASH.find(x => x.id === FL.id), idx = FLASH.indexOf(f) + 1, nxt = nextFlash();
+  main.innerHTML = `<a class="back" href="#aujourdhui">${ICON.left} Aujourd'hui</a>
+    <div class="row" style="justify-content:space-between"><div><p class="label">Flash cyber · ${idx} / ${FLASH.length}</p><h1>${esc(f.theme)}</h1></div>${chip("cyber")}</div>
+    <ul class="facts s-cyber">${f.items.map(it => `<li><b>${esc(it.t)}</b><span>${esc(it.d)}</span></li>`).join("")}</ul>
+    <div class="flash s-cyber">
+      <p class="label">Teste-toi</p>
+      <p class="front">${esc(f.q)}</p>
+      ${FL.shown ? `<div class="backside">${esc(f.a)}</div><div class="explain"><p>${esc(f.why)}</p></div>
+        ${FL.done ? `<p class="small muted">${d.flash === f.id ? "Flash du jour lu. Sa question revient demain dans tes révisions." : "Flash lu. Sa question revient demain dans tes révisions."}</p>
+          <div class="row"><a class="btn" href="#aujourdhui">Retour à la mission</a>${nxt ? `<button type="button" class="btn ghost" id="fl-next">Encore un flash</button>` : ""}</div>`
+        : `<div><button type="button" class="btn" id="fl-ok">C'est noté</button></div>`}`
+      : `<p class="small muted">Réponds dans ta tête, puis vérifie.</p><div><button type="button" class="btn" id="fl-show">Voir la réponse</button></div>`}
+    </div>`;
+  const sh = $("#fl-show"); if (sh) sh.addEventListener("click", () => { FL.shown = true; viewFlash(); });
+  const ok = $("#fl-ok"); if (ok) ok.addEventListener("click", () => {
+    S.cyber.flashes[f.id] = t;
+    const dd = day(); if (!dd.flash) dd.flash = f.id;
+    if (!S.cards["cy:" + f.id]) S.cards["cy:" + f.id] = { box: 0, due: addDays(t, 1) };
+    FL.done = true; addXP(5); viewFlash();
+  });
+  const nx = $("#fl-next"); if (nx) nx.addEventListener("click", () => { FL = null; viewFlash(); window.scrollTo(0, 0); });
+}
+
+/* ================= cyber : TryHackMe et journal ================= */
+function journalText() {
+  return S.cyber.sessions.map(x => `${longDate(x.date)} ${x.date.slice(0, 4)}${x.room ? " · " + x.room : ""}\n${x.note || "(pas de note)"}`).join("\n\n");
+}
+function viewCyber() {
+  const t = today(), th = thmStatus(t), ses = S.cyber.sessions, nS = ses.length, user = S.settings.thmUser || "";
+  const first = nS === 0;
+  const bilan = !first && (nS + 1) % CH.thm.bilanEvery === 0;
+  const tip = CH.thm.tips[(nS - 1 + CH.thm.tips.length) % CH.thm.tips.length];
+  const nf = flashCount();
+  main.innerHTML = `<div><p class="label">Cybersécurité</p><h1>TryHackMe et culture cyber</h1></div>
+    <div class="grid-2">
+      <section class="card stack"><p class="label">Cette semaine</p><p><span class="big">${Math.min(th.done, th.quota)}/${th.quota}</span> <span class="muted">séances TryHackMe</span></p>
+        <p class="small muted">Tes jours : ${esc(dayNames(S.settings.thmDays))}. Tu peux les changer dans les <a href="#reglages">réglages</a>.</p></section>
+      <section class="card stack"><p class="label">Culture cyber</p><p><span class="big">${nf}/${FLASH.length}</span> <span class="muted">flashs lus</span></p>
+        <p class="small muted">Un par jour dans ta mission. Tu peux les relire dans les <a href="#fiches">fiches</a>.</p></section>
+    </div>
+    <section class="card stack s-cyber">
+      <div class="row" style="justify-content:space-between"><h2>${th.doneToday ? "Séance du jour enregistrée" : first ? CH.thm.first.title : "Ta séance (≈ 30 min)"}</h2>${th.scheduled ? `<span class="chip s-cyber">Jour TryHackMe</span>` : ""}</div>
+      ${first ? `<ol class="plain">${CH.thm.first.steps.map(x => `<li>${x}</li>`).join("")}</ol>` : `<p>${esc(tip)}</p>`}
+      ${bilan ? `<p class="tip"><b>Bilan</b>C'est ta ${nS + 1}<sup>e</sup> séance : dans ta note, écris 3 lignes sur ce que tu sais faire maintenant. C'est exactement ce qu'on te demandera en entretien.</p>` : ""}
+      <div class="row"><a class="btn ${th.doneToday ? "ghost" : ""}" href="${CH.thm.path}" target="_blank" rel="noopener">Ouvrir le parcours Pre Security</a></div>
+      <form id="thm-form" class="stack" style="gap:8px">
+        <p class="label">${th.doneToday ? "Ajouter une autre séance" : "Après ta séance"}</p>
+        <label class="small" for="thm-room">Salle travaillée</label>
+        <input class="field" id="thm-room" autocomplete="off" placeholder="Ex. le nom de la salle sur TryHackMe">
+        <label class="small" for="thm-note">Ce que tu as appris, en 1 ou 2 phrases</label>
+        <textarea class="inputs" id="thm-note" rows="3" placeholder="Ex. J'ai compris comment un paquet traverse les couches du réseau."></textarea>
+        <p class="small muted">Ces notes forment ton journal : elles te serviront pour tes dossiers et tes entretiens.</p>
+        <div><button class="btn" type="submit">Enregistrer ma séance</button></div>
+      </form>
+    </section>
+    <section class="card stack">
+      <h2>Mon profil TryHackMe</h2>
+      <label class="small" for="thm-user">Ton pseudo sur TryHackMe</label>
+      <div class="row" style="flex-wrap:nowrap"><input class="field" id="thm-user" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(user)}" placeholder="pseudo"><button type="button" class="btn ghost" id="thm-user-ok">Enregistrer</button></div>
+      ${user ? `<a class="small" href="https://tryhackme.com/p/${encodeURIComponent(user)}" target="_blank" rel="noopener">Voir mon profil public</a>` : `<p class="small muted">Ton profil public montre les salles terminées : un lien à mettre dans tes candidatures.</p>`}
+    </section>
+    <section class="card stack">
+      <div class="row" style="justify-content:space-between"><h2>Mon journal</h2>${nS ? `<button type="button" class="btn ghost small" id="jr-copy">Copier le journal</button>` : ""}</div>
+      ${nS ? `<div class="journal">${ses.slice().reverse().map(x => `<div><p class="label">${esc(longDate(x.date))} ${x.date.slice(0, 4)}${x.room ? " · " + esc(x.room) : ""}</p><p>${esc(x.note || "Pas de note.")}</p></div>`).join("")}</div>`
+        : `<p class="small muted">Ta première séance apparaîtra ici.</p>`}
+      <textarea class="inputs" id="jr-text" readonly hidden aria-label="Ton journal"></textarea>
+    </section>
+    <p class="note">Après Pre Security, la suite gratuite conseillée est le module <a href="${CH.thm.intro}" target="_blank" rel="noopener">Introduction to Cyber Security</a>.</p>`;
+  $("#thm-form").addEventListener("submit", e => {
+    e.preventDefault();
+    const room = $("#thm-room").value.trim(), note = $("#thm-note").value.trim();
+    S.cyber.sessions.push({ date: t, room, note });
+    day().thm = (day().thm || 0) + 1;
+    addXP(30);
+    toast("Séance enregistrée");
+    viewCyber(); window.scrollTo(0, 0);
+  });
+  $("#thm-user-ok").addEventListener("click", () => { S.settings.thmUser = $("#thm-user").value.trim(); save(); viewCyber(); toast("Pseudo enregistré"); });
+  const jc = $("#jr-copy");
+  if (jc) jc.addEventListener("click", () => {
+    const text = journalText(), ta = $("#jr-text");
+    const fallback = () => { ta.value = text; ta.hidden = false; ta.focus(); ta.select(); toast("Journal sélectionné : copie-le"); };
+    try { navigator.clipboard.writeText(text).then(() => toast("Journal copié"), fallback); } catch (e) { fallback(); }
+  });
 }
 
 /* ================= review ================= */
@@ -366,7 +514,7 @@ function viewReview() {
     $("#rv-more").addEventListener("click", () => { RV = null; viewReviewForce(); });
     RV = null; return;
   }
-  const id = RV.queue[RV.i], c = CARD[id], E = (CH.explain || {})[id];
+  const id = RV.queue[RV.i], c = CARD[id], E = explainFor(id);
   const graded = RV.graded != null;
   /* explication courte, visible dès que la réponse est affichée */
   const explainHtml = E ? `<div class="explain"><p class="label">Explication</p><p>${esc(E.exp)}</p></div>` : "";
@@ -378,7 +526,7 @@ function viewReview() {
     </div>
     <div><button type="button" class="btn ghost small" id="rv-more-btn" aria-expanded="${RV.more ? "true" : "false"}" aria-controls="rv-course">${RV.more ? "Voir moins" : "Voir plus"}</button></div>` : "";
   /* exemples, après Raté ou Difficile */
-  const examplesHtml = E && graded ? `<div class="exlist"><p class="label">Exemples</p>
+  const examplesHtml = E && graded && E.ex.length ? `<div class="exlist"><p class="label">Exemples</p>
       ${E.ex.map(x => `<div class="exitem"><pre>${esc(x.c)}</pre>${x.out != null ? `<p class="small muted">Ce que Python affiche :</p><div class="console">${esc(x.out)}</div>` : ""}${x.n ? `<p class="small">${esc(x.n)}</p>` : ""}</div>`).join("")}
     </div>` : "";
   let bottom;
@@ -413,6 +561,12 @@ function viewReview() {
   const nx = $("#rv-next");
   if (nx) { nx.addEventListener("click", nextCard); nx.focus({ preventScroll: true }); }
 }
+function explainFor(id) {
+  const E = (CH.explain || {})[id];
+  if (E) return E;
+  const c = CARD[id], f = c && c.flash && FLASH.find(x => x.id === c.flash);
+  return f ? { exp: f.why, ex: [], more: f.items.map(i => `<strong>${esc(i.t)}</strong> : ${esc(i.d)}`) } : null;
+}
 function nextCard() {
   RV.i++; RV.shown = false; RV.graded = null; RV.more = false;
   viewReview(); window.scrollTo(0, 0);
@@ -433,7 +587,7 @@ function gradeCard(id, g) {
   RV.done++;
   addXP(2);
   /* Facile : carte suivante. Raté ou Difficile : on affiche l'explication et des exemples avant de continuer. */
-  if (g === 2 || !(CH.explain && CH.explain[id])) nextCard();
+  if (g === 2 || !explainFor(id)) nextCard();
   else { RV.graded = g; viewReview(); }
 }
 
@@ -691,7 +845,7 @@ function viewProject(id) {
 
 /* ================= circuit ================= */
 function viewCircuit() {
-  const per = CH.subjects.map(s => { const ls = CH.lessons.filter(l => l.s === s.id); return { s, ls, done: ls.filter(l => S.lessons[l.id]).length }; });
+  const per = CH.subjects.filter(s => CH.lessons.some(l => l.s === s.id)).map(s => { const ls = CH.lessons.filter(l => l.s === s.id); return { s, ls, done: ls.filter(l => S.lessons[l.id]).length }; });
   const stations = per.map(({ s, ls, done }) => {
     const r = 18, c = 2 * Math.PI * r, p = ls.length ? done / ls.length : 0;
     return `<a class="station s-${s.id} ${p === 1 ? "full" : ""}" href="#sub-${s.id}" style="--sc:var(--s-${s.id})" aria-label="${esc(s.long)} : ${done} leçons sur ${ls.length}">
@@ -700,18 +854,28 @@ function viewCircuit() {
   }).join("");
   const nxt = nextLesson();
   const t = today();
-  main.innerHTML = `<div><p class="label">Circuit vers la L2 / L3</p><h1>Ta progression</h1></div>
+  const ns = S.cyber.sessions.length, nf = flashCount();
+  main.innerHTML = `<div><p class="label">Circuit vers l'école d'ingé cyber</p><h1>Ta progression</h1></div>
     <div class="card"><div class="circuit">${stations}</div></div>
+    <a class="card cyberline s-cyber" href="#cyber"><span class="chip s-cyber">Cyber</span><span><b>${nf}/${FLASH.length}</b> flashs lus · <b>${ns}</b> séance${ns > 1 ? "s" : ""} TryHackMe</span>${ICON.chev}</a>
     ${nxt ? `<p class="note">Prochaine leçon conseillée : <a href="#lecon-${nxt.id}">${esc(nxt.title)}</a>. Tu peux aussi ouvrir n'importe quelle leçon ci-dessous.</p>` : ""}
     ${per.map(({ s, ls }) => ls.length ? `<section class="subject s-${s.id}" id="sub-${s.id}"><h2>${esc(s.long)}</h2><div>
       ${ls.map(l => { const d = S.lessons[l.id]; return `<a class="lrow" href="#lecon-${l.id}"><span class="st ${d ? "ok" : ""}">${d ? ICON.check : ""}</span><span class="t"><b>${esc(l.title)}</b><span>${esc(l.goal)}</span></span><span class="meta">${d ? d.score + "/" + d.total : l.min + " min"}</span></a>`; }).join("")}
       </div></section>` : "").join("")}
-    <section class="card stack"><h2>Feuille de route L2 / L3</h2>
+    <section class="card stack"><h2>Feuille de route</h2>
+      <p class="small">Objectif : une école d'ingénieurs en cybersécurité en septembre 2027, avec la L3 informatique en plan B.</p>
       <p class="small muted">✓ acquis · ~ en cours · ○ à venir. Les éléments à venir arriveront au fil des semaines.</p>
       ${CH.roadmap.map(g => `<div class="stack s-${g.s}" style="gap:8px"><h3 style="color:var(--sc)">${esc(SUBJ[g.s].long)}</h3><ul class="road">
         ${g.items.map(it => { const ls = it.lessons || []; const nd = ls.filter(id => S.lessons[id]).length; const st = it.done || (ls.length && nd === ls.length) ? "ok" : nd ? "wip" : "todo";
           return `<li class="${st === "todo" ? "todo-row" : ""}"><span class="mk ${st}">${st === "ok" ? "✓" : st === "wip" ? "~" : "○"}</span><span>${esc(it.t)}${ls.length && st !== "ok" ? ` <span class="muted small">(${nd}/${ls.length})</span>` : ""}</span></li>`; }).join("")}
       </ul></div>`).join("")}
+      <div class="stack s-cyber" style="gap:8px"><h3 style="color:var(--sc)">Cybersécurité</h3><ul class="road">
+        ${[["Culture cyber : les " + FLASH.length + " premiers flashs", nf >= FLASH.length ? "ok" : nf ? "wip" : "todo", nf && nf < FLASH.length ? ` <span class="muted small">(${nf}/${FLASH.length})</span>` : ""],
+           ["TryHackMe : parcours Pre Security", ns ? "wip" : "todo", ns ? ` <span class="muted small">(${ns} séance${ns > 1 ? "s" : ""})</span>` : ""],
+           ["TryHackMe : Introduction to Cyber Security", "todo", ""],
+           ["Journal de séances prêt pour les dossiers et les entretiens", ns >= 8 ? "ok" : ns ? "wip" : "todo", ""]]
+          .map(([txt, st, extra]) => `<li class="${st === "todo" ? "todo-row" : ""}"><span class="mk ${st}">${st === "ok" ? "✓" : st === "wip" ? "~" : "○"}</span><span>${esc(txt)}${extra}</span></li>`).join("")}
+      </ul></div>
     </section>
     <section class="card stack"><h2>Jalons</h2><div class="mile">${CH.milestones.map(m => `<span class="dd">${m.date >= t ? "J-" + daysBetween(t, m.date) : "passé"}</span><span>${esc(m.label)} <span class="muted small">· ${esc(longDate(m.date))} ${m.date.slice(0, 4)}</span></span>`).join("")}</div></section>`;
   $$(".station", main).forEach(a => a.addEventListener("click", e => { e.preventDefault(); const el = document.getElementById(a.getAttribute("href").slice(1)); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); }));
@@ -722,6 +886,13 @@ function viewNotes() {
   main.innerHTML = `<div><p class="label">À relire dans le train</p><h1>Fiches</h1></div>
     <p class="muted">Ce que tu sais déjà, puis les notions de chaque leçon terminée. Ton ancien <a href="https://claude.ai/artifact/4eiVK7hreCs7vTnWekTH2y" target="_blank" rel="noopener">carnet d'informatique</a> reste disponible, avec tout le détail sur le binaire, le CA2 et les flottants.</p>
     ${CH.subjects.map(s => {
+      if (s.id === "cyber") {
+        const fr = FLASH.filter(f => S.cyber.flashes[f.id]);
+        if (!fr.length) return "";
+        return `<details class="fold s-cyber"><summary><span>${chip("cyber")} Culture cyber</span>${ICON.chev}</summary><div class="fold-body">
+          ${fr.map(f => `<div class="stack" style="gap:8px"><h3>${esc(f.theme)}</h3><div class="qa">${f.items.map(i => `<div><b>${esc(i.t)}</b><span>${esc(i.d)}</span></div>`).join("")}</div></div>`).join("")}
+        </div></details>`;
+      }
       const seed = CH.seedCards.filter(c => c.s === s.id);
       const ls = CH.lessons.filter(l => l.s === s.id && S.lessons[l.id]);
       if (!seed.length && !ls.length) return "";
@@ -743,8 +914,12 @@ function viewSettings() {
     <section class="card stack"><h2>Durée de la mission</h2>
       <p class="muted small">Change le nombre de cartes de révision par jour et ton objectif d'XP.</p>
       <div class="seg" role="group" aria-label="Minutes par jour">${[10, 15, 20].map(m => `<button type="button" data-m="${m}" aria-pressed="${S.settings.minutes === m}">${m} min</button>`).join("")}</div></section>
+    <section class="card stack"><h2>Jours TryHackMe</h2>
+      <p class="muted small">Ces jours-là, la séance TryHackMe (≈ 30 min) remplace la leçon dans ta mission. Deux jours conseillés, trois au maximum.</p>
+      <div class="days" role="group" aria-label="Jours TryHackMe">${[1, 2, 3, 4, 5, 6, 0].map(i => `<button type="button" data-wd="${i}" aria-pressed="${S.settings.thmDays.includes(i)}">${WD[i]}</button>`).join("")}</div>
+      <p class="small" id="wd-msg" role="status"></p></section>
     <section class="card stack"><h2>Série et joker</h2>
-      <p class="small">Un jour compte dans ta série dès que tu fais tes révisions, une leçon ou un projet. Chaque semaine, un joker protège automatiquement ta série si tu rates un seul jour.</p>
+      <p class="small">Un jour compte dans ta série dès que tu fais tes révisions, un flash cyber, une leçon, une séance TryHackMe ou un projet. Chaque semaine, un joker protège automatiquement ta série si tu rates un seul jour.</p>
       <p class="small muted">Série actuelle : ${streak()} jour${streak() > 1 ? "s" : ""} · ${nDone} leçon${nDone > 1 ? "s" : ""} terminée${nDone > 1 ? "s" : ""} · joker ${jokerFree() ? "disponible" : "utilisé cette semaine"}.</p></section>
     <section class="card stack"><h2>Sauvegarde</h2><p class="small">${st}</p></section>
     <section class="card stack"><h2>Code de progression</h2>
@@ -758,6 +933,12 @@ function viewSettings() {
     <section class="card stack"><h2>Tout recommencer</h2>
       ${confirmReset ? `<div class="confirm"><p class="small"><b>Effacer toute ta progression ?</b> Série, leçons, cartes et projets seront remis à zéro.</p><div class="row"><button type="button" class="btn" id="rs-yes" style="background:var(--bad);color:#fff">Oui, tout effacer</button><button type="button" class="btn ghost" id="rs-no">Annuler</button></div></div>` : `<div><button type="button" class="btn ghost" id="rs">Réinitialiser la progression</button></div>`}</section>`;
   $$("[data-m]", main).forEach(b => b.addEventListener("click", () => { S.settings.minutes = +b.dataset.m; const d = day(); delete d.revTarget; save(); viewSettings(); renderStats(); toast("Mission : " + b.dataset.m + " min"); }));
+  $$("[data-wd]", main).forEach(b => b.addEventListener("click", () => {
+    const i = +b.dataset.wd, cur = S.settings.thmDays;
+    if (cur.includes(i)) { if (cur.length === 1) { $("#wd-msg").textContent = "Garde au moins un jour."; return; } S.settings.thmDays = cur.filter(x => x !== i); }
+    else { if (cur.length >= 3) { $("#wd-msg").textContent = "Trois jours au maximum, pour que ça reste tenable."; return; } S.settings.thmDays = cur.concat(i); }
+    save(); viewSettings(); toast("TryHackMe : " + dayNames(S.settings.thmDays));
+  }));
   const rs = $("#rs"); if (rs) rs.addEventListener("click", () => { confirmReset = true; viewSettings(); });
   const no = $("#rs-no"); if (no) no.addEventListener("click", () => { confirmReset = false; viewSettings(); });
   $("#ex-copy").addEventListener("click", () => {
@@ -780,10 +961,10 @@ function viewSettings() {
 }
 
 /* ================= boot ================= */
-window.addEventListener("hashchange", () => { if (!location.hash.startsWith("#revisions")) RV = null; route(); window.scrollTo(0, 0); });
+window.addEventListener("hashchange", () => { if (!location.hash.startsWith("#revisions")) RV = null; if (location.hash !== "#flash") FL = null; route(); window.scrollTo(0, 0); });
 route();
 connectStore();
 setTimeout(() => { ensureSkulpt().catch(() => {}); }, 4000);
 let lastDay = today();
-document.addEventListener("visibilitychange", () => { if (!document.hidden && today() !== lastDay) { lastDay = today(); RV = null; route(); } });
+document.addEventListener("visibilitychange", () => { if (!document.hidden && today() !== lastDay) { lastDay = today(); RV = null; FL = null; route(); } });
 })();

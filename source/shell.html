@@ -28,6 +28,7 @@
   --s-sys: #3df5a0;
   --s-net: #ff7fae;
   --s-bdd: #eee26a;
+  --s-cyber: #ff7a59;
   --f-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   --f-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
   --r: 10px;
@@ -39,7 +40,7 @@
     --bg: #edf2f8; --grid: rgba(30, 60, 110, .06); --surface: #ffffff; --surface-2: #e4ebf4; --line: #c8d5e4;
     --ink: #0e1a2b; --ink-2: #4a5d75; --signal: #08844f; --signal-ink: #ffffff; --signal-soft: rgba(8, 132, 79, .1);
     --flame: #b46a00; --flame-soft: rgba(180, 106, 0, .12); --bad: #c2362f; --bad-soft: rgba(194, 54, 47, .1);
-    --s-py: #0a78b0; --s-math: #7a3fc9; --s-cpu: #b46a00; --s-sys: #08844f; --s-net: #c23a6c; --s-bdd: #857400;
+    --s-py: #0a78b0; --s-math: #7a3fc9; --s-cpu: #b46a00; --s-sys: #08844f; --s-net: #c23a6c; --s-bdd: #857400; --s-cyber: #c2410c;
     color-scheme: light;
   }
 }
@@ -47,7 +48,7 @@
   --bg: #edf2f8; --grid: rgba(30, 60, 110, .06); --surface: #ffffff; --surface-2: #e4ebf4; --line: #c8d5e4;
   --ink: #0e1a2b; --ink-2: #4a5d75; --signal: #08844f; --signal-ink: #ffffff; --signal-soft: rgba(8, 132, 79, .1);
   --flame: #b46a00; --flame-soft: rgba(180, 106, 0, .12); --bad: #c2362f; --bad-soft: rgba(194, 54, 47, .1);
-  --s-py: #0a78b0; --s-math: #7a3fc9; --s-cpu: #b46a00; --s-sys: #08844f; --s-net: #c23a6c; --s-bdd: #857400;
+  --s-py: #0a78b0; --s-math: #7a3fc9; --s-cpu: #b46a00; --s-sys: #08844f; --s-net: #c23a6c; --s-bdd: #857400; --s-cyber: #c2410c;
   color-scheme: light;
 }
 
@@ -101,7 +102,7 @@ a.stat:hover { color: var(--signal); }
 .tabbar { display: none; }
 @media (max-width: 900px) {
   .nav { display: none; }
-  .tabbar { display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: var(--surface); border-top: 1px solid var(--line);
+  .tabbar { display: grid; grid-template-columns: repeat(6, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: var(--surface); border-top: 1px solid var(--line);
     padding-bottom: env(safe-area-inset-bottom, 0px); padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
   .tabbar a { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 2px 7px; font-size: .68rem; font-weight: 600; color: var(--ink-2); text-decoration: none; position: relative; }
   .tabbar a .ic { width: 22px; height: 22px; }
@@ -126,7 +127,7 @@ a.stat:hover { color: var(--signal); }
 .chip { display: inline-flex; align-items: center; gap: 6px; font-family: var(--f-mono); font-size: .74rem; font-weight: 500; letter-spacing: .04em; padding: 2px 8px; border-radius: 5px; color: var(--sc, var(--signal)); background: color-mix(in srgb, var(--sc, var(--signal)) 14%, transparent); white-space: nowrap; }
 .chip::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 .s-py { --sc: var(--s-py); } .s-math { --sc: var(--s-math); } .s-cpu { --sc: var(--s-cpu); }
-.s-sys { --sc: var(--s-sys); } .s-net { --sc: var(--s-net); } .s-bdd { --sc: var(--s-bdd); }
+.s-sys { --sc: var(--s-sys); } .s-cyber { --sc: var(--s-cyber); } .s-net { --sc: var(--s-net); } .s-bdd { --sc: var(--s-bdd); }
 .back { text-decoration: none; font-weight: 600; color: var(--ink-2); font-size: .9rem; display: inline-flex; align-items: center; gap: 6px; }
 .back:hover { color: var(--signal); }
 .toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 16px); background: var(--ink); color: var(--bg); padding: 9px 16px; border-radius: 8px; font-family: var(--f-mono); font-weight: 600; font-size: .9rem; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 50; white-space: nowrap; }
@@ -293,6 +294,23 @@ a.stat:hover { color: var(--signal); }
 .exlist { display: grid; gap: 10px; }
 .exitem { display: grid; gap: 6px; }
 .exitem pre { margin: 0; }
+.facts { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.facts li { display: grid; gap: 4px; padding: 14px 16px; border: 1px solid var(--line); border-left: 3px solid var(--sc); border-radius: 0 var(--r) var(--r) 0; background: var(--surface); }
+.facts li b { font-family: var(--f-mono); font-weight: 600; color: var(--sc); }
+.cyberline { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--ink); padding: 14px 16px; }
+.cyberline > span:nth-child(2) { flex: 1; }
+.cyberline:hover { border-color: var(--sc); }
+.plain { margin: 0; padding-left: 20px; display: grid; gap: 8px; }
+.journal { display: grid; gap: 0; }
+.journal > div { padding: 10px 0; border-top: 1px solid var(--line); display: grid; gap: 4px; }
+.journal > div:first-child { border-top: none; padding-top: 0; }
+.days { display: flex; flex-wrap: wrap; gap: 6px; }
+.days button { min-width: 52px; padding: 8px 10px; border-radius: 8px; border: 1.5px solid var(--line); background: var(--bg); font-family: var(--f-mono); font-size: .85rem; color: var(--ink-2); }
+.days button[aria-pressed="true"] { border-color: var(--s-cyber); color: var(--s-cyber); background: color-mix(in srgb, var(--s-cyber) 12%, transparent); }
+.week .thm .wd { text-decoration: underline; text-decoration-color: var(--s-cyber); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.update-bar { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(24px + env(safe-area-inset-bottom, 0px)); z-index: 60; display: flex; gap: 12px; align-items: center; background: var(--surface); border: 1px solid var(--signal); color: var(--ink); padding: 10px 14px; border-radius: 10px; font-size: .9rem; box-shadow: 0 6px 24px rgba(0,0,0,.35); max-width: calc(100% - 32px); }
+.update-bar button { border: none; background: var(--signal); color: var(--signal-ink); font-weight: 600; padding: 6px 12px; border-radius: 7px; }
+@media (max-width: 900px) { .update-bar { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); } }
 .regrade { font-family: var(--f-mono); font-size: .85rem; font-weight: 500; padding: 8px 12px; border-radius: 8px; }
 .regrade.g0 { color: var(--bad); background: var(--bad-soft); }
 .regrade.g1 { color: var(--flame); background: var(--flame-soft); }
