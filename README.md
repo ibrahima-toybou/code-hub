@@ -13,7 +13,7 @@ Mon programme d'informatique pour préparer une **L2 ou L3 informatique** : une 
 - **Série de jours** avec un **joker par semaine**, et les révisions seules suffisent à garder la série.
 - **Projets du dimanche** (≈ 30 min), **missions pratiques** sur Linux, **circuit** de progression, **feuille de route L2/L3** et **jalons**.
 - **Matières** : Python, maths pour l’informatique, fonctionnement de l’ordinateur, Linux, réseaux, bases de données, cybersécurité.
-- **Cybersécurité** : un flash de culture chaque jour (3 notions et une question qui rejoint les révisions), et deux séances TryHackMe par semaine (jours réglables) avec un journal pour les dossiers et les entretiens.
+- **Cybersécurité** : un flash chaque jour : 3 questions à réfléchir d’abord, puis une petite leçon avec un exemple pour chacune, et deux séances TryHackMe par semaine (jours réglables) avec un journal pour les dossiers et les entretiens.
 
 Le site s'installe sur l'écran d'accueil du téléphone (« Ajouter à l'écran d'accueil ») et fonctionne hors connexion après la première visite, Python compris. La progression est gardée dans le navigateur de chaque appareil ; le **code de progression** (Réglages) permet de la transférer d'un appareil à l'autre ou de l'envoyer à Claude pour faire le point.
 

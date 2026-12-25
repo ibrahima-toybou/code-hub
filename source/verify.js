@@ -36,10 +36,13 @@ for (const id in CH.explain) if (!cardIds.includes(id)) { bad++; console.log("ex
 const fids = new Set();
 for (const f of CH.cyberFlashes) {
   if (fids.has(f.id)) { bad++; console.log("flash en double", f.id); } fids.add(f.id);
-  if (!f.theme || !f.q || !f.a || !f.why || !Array.isArray(f.items) || f.items.length < 2 || f.items.length > 5 || f.items.some(i => !i.t || !i.d)) { bad++; console.log("flash incomplet", f.id); }
+  if (!f.theme || !f.q || !f.a || !f.why || !Array.isArray(f.qs) || f.qs.length < 3 || f.qs.length > 4) { bad++; console.log("flash incomplet", f.id); continue; }
+  for (const x of f.qs) {
+    if (!x.q || !Array.isArray(x.o) || x.o.length < 2 || new Set(x.o).size !== x.o.length || !Array.isArray(x.lesson) || !x.lesson.length || !x.ex) { bad++; console.log("question incomplète", f.id, (x.q || "").slice(0, 40)); }
+  }
 }
 if (!CH.thm || !CH.thm.path || !CH.thm.tips.length) { bad++; console.log("programme TryHackMe incomplet"); }
-console.log(`${CH.cyberFlashes.length} flashs cyber`);
+console.log(`${CH.cyberFlashes.length} flashs cyber, ${CH.cyberFlashes.reduce((n, f) => n + f.qs.length, 0)} questions avec leçon`);
 console.log(`${cardIds.length} cartes expliquées, ${nex} exemples Python vérifiés`);
 console.log(`${n} tests, ${CH.lessons.length} leçons, ${CH.projects.length} projets : ${bad ? bad + " problème(s)" : "tout est bon"}`);
 process.exit(bad ? 1 : 0);

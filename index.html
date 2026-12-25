@@ -312,6 +312,11 @@ a.stat:hover { color: var(--signal); }
 .exlist { display: grid; gap: 10px; }
 .exitem { display: grid; gap: 6px; }
 .exitem pre { margin: 0; }
+.recap { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.recap li { display: grid; grid-template-columns: 22px 1fr; gap: 10px; font-size: .93rem; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.recap li.ok > span:first-child { color: var(--signal); }
+.recap li.ko > span:first-child { color: var(--bad); }
+.qa p { margin: 4px 0 0; color: var(--ink-2); }
 .facts { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .facts li { display: grid; gap: 4px; padding: 14px 16px; border: 1px solid var(--line); border-left: 3px solid var(--sc); border-radius: 0 var(--r) var(--r) 0; background: var(--surface); }
 .facts li b { font-family: var(--f-mono); font-weight: 600; color: var(--sc); }
@@ -1949,248 +1954,548 @@ CH.explain = {
 };
 
 /* Cybersécurité : flashs de culture quotidiens et séances TryHackMe.
-   Un flash = 3 notions courtes + une question qui rejoint les révisions.
-   Les flashs se lisent dans l'ordre, un par jour (on peut en lire plus les jours en forme). */
+   Un flash = 3 questions à réfléchir d'abord ; après chaque réponse, une petite leçon avec un exemple.
+   Dans o, la première option est la bonne : l'application mélange l'ordre à l'affichage.
+   q/a/why : la carte du flash qui rejoint ensuite les révisions. */
 CH.subjects.push({ id: "cyber", name: "Cyber", long: "Cybersécurité" });
 
 CH.cyberFlashes = [
 { id: "f01", theme: "Les trois piliers de la sécurité",
-  items: [
-    { t: "Confidentialité", d: "Seules les personnes autorisées peuvent lire l'information. Exemple : ton dossier médical." },
-    { t: "Intégrité", d: "L'information n'est pas modifiée sans autorisation. Exemple : le montant d'un virement." },
-    { t: "Disponibilité", d: "Le service marche quand on en a besoin. Exemple : le site d'un hôpital qui doit rester en ligne." }
+  qs: [
+    { q: "Pendant son envoi, un pirate change le montant d'un virement de 50 € en 5 000 €. Il ne lit rien d'autre. Quel pilier de la sécurité est attaqué ?",
+      o: ["L'intégrité", "La confidentialité", "La disponibilité"],
+      lesson: ["L'intégrité garantit qu'une information n'est pas modifiée sans autorisation. Ici, rien de secret n'a été volé : la donnée a été changée en route.", "Les deux autres piliers : la confidentialité (qui a le droit de lire) et la disponibilité (le service fonctionne quand on en a besoin). Ensemble, ils forment la triade CIA, la base de toute la cybersécurité."],
+      ex: "Pour protéger l'intégrité, on ajoute une empreinte ou une signature numérique : si un seul caractère change, l'empreinte ne correspond plus et la modification est repérée." },
+    { q: "Le site de prise de rendez-vous d'un hôpital est inaccessible toute une journée à cause d'une attaque. Aucune donnée n'a été volée. Quel pilier est touché ?",
+      o: ["La disponibilité", "La confidentialité", "L'intégrité"],
+      lesson: ["La disponibilité, c'est le fait que le service marche au moment où on en a besoin. Une attaque peut faire très mal sans rien voler : il suffit de bloquer.", "Les attaques classiques contre la disponibilité sont le déni de service (DDoS), qui inonde le site de requêtes, et le rançongiciel, qui chiffre les fichiers et paralyse tout."],
+      ex: "Pour un hôpital, une panne informatique peut forcer à reporter des opérations : la disponibilité y est vitale." },
+    { q: "Un employé d'une clinique consulte par curiosité le dossier médical d'un footballeur célèbre, sans rien modifier. Quel pilier est violé ?",
+      o: ["La confidentialité", "L'intégrité", "Aucun, il travaille dans la clinique"],
+      lesson: ["La confidentialité veut dire que seules les personnes qui en ont besoin peuvent lire l'information. Travailler dans la clinique ne donne pas le droit de tout lire.", "Une menace n'est pas toujours un pirate extérieur : on parle de menace interne quand elle vient d'un employé, par curiosité, erreur ou malveillance."],
+      ex: "Les hôpitaux enregistrent qui consulte chaque dossier (la journalisation des accès), pour repérer ce genre d'abus." }
   ],
   q: "Quels sont les trois piliers de la sécurité (la triade CIA) ?", a: "Confidentialité, intégrité, disponibilité.",
   why: "Toute attaque vise au moins un des trois : voler (confidentialité), modifier (intégrité) ou bloquer (disponibilité)." },
+
 { id: "f02", theme: "Qui protège la France ?",
-  items: [
-    { t: "L'ANSSI", d: "L'Agence nationale de la sécurité des systèmes d'information, créée en 2009 : c'est l'autorité nationale de cybersécurité. Elle publie des guides gratuits, comme le guide d'hygiène informatique." },
-    { t: "Le CERT-FR", d: "L'équipe de l'ANSSI qui publie les alertes et les avis sur les failles, sur cert.ssi.gouv.fr." },
-    { t: "Cybermalveillance.gouv.fr", d: "Le service public qui aide les victimes (particuliers, entreprises, collectivités) et fait de la prévention." }
+  qs: [
+    { q: "Une boulangerie qui emploie 5 personnes est victime d'un rançongiciel. Quel service public l'aide à réagir et à trouver un prestataire ?",
+      o: ["Cybermalveillance.gouv.fr", "La CNIL", "Le CERT-FR uniquement", "Les impôts"],
+      lesson: ["Cybermalveillance.gouv.fr aide les victimes : particuliers, entreprises de toutes tailles et collectivités. Il donne les bons réflexes et oriente vers des prestataires de confiance.", "L'ANSSI, elle, s'occupe surtout de la sécurité de l'État et des organisations les plus sensibles (énergie, transports, santé…)."],
+      ex: "Le site propose un diagnostic en ligne : on décrit ce qui se passe, et il indique quoi faire et qui contacter." },
+    { q: "Un administrateur système veut les alertes officielles françaises sur une faille découverte ce matin. Où regarde-t-il ?",
+      o: ["Sur le site du CERT-FR", "Au Journal officiel", "Sur le site de la CNIL", "Sur un forum"],
+      lesson: ["Le CERT-FR est l'équipe de l'ANSSI qui publie les alertes et les avis de sécurité (cert.ssi.gouv.fr). Un avis décrit la faille, les logiciels touchés et comment corriger.", "L'ANSSI (Agence nationale de la sécurité des systèmes d'information), créée en 2009, est l'autorité nationale de cybersécurité. Elle publie aussi des guides gratuits, comme le guide d'hygiène informatique."],
+      ex: "Quand une faille critique touche un logiciel très utilisé, le CERT-FR publie une alerte en quelques heures, avec les correctifs à appliquer." },
+    { q: "Une entreprise découvre que des données personnelles de ses clients ont fuité. À quel organisme doit-elle le signaler ?",
+      o: ["La CNIL", "L'ANSSI", "Le CERT-FR", "La mairie"],
+      lesson: ["La CNIL (Commission nationale de l'informatique et des libertés), créée en 1978, protège les données personnelles. Avec le RGPD, une fuite qui présente un risque pour les personnes doit lui être notifiée.", "Retiens la différence : l'ANSSI s'occupe de la sécurité technique des systèmes, la CNIL des droits des personnes sur leurs données."],
+      ex: "Une enseigne qui se fait voler son fichier clients notifie la CNIL et doit souvent prévenir aussi les clients concernés." }
   ],
   q: "Quelle agence est l'autorité nationale de cybersécurité en France ?", a: "L'ANSSI (Agence nationale de la sécurité des systèmes d'information).",
-  why: "L'ANSSI dépend du Premier ministre ; son CERT-FR publie les alertes de sécurité." },
+  why: "L'ANSSI s'occupe de la sécurité technique ; la CNIL des données personnelles ; Cybermalveillance.gouv.fr aide les victimes." },
+
 { id: "f03", theme: "Trouver une formation en cyber",
-  items: [
-    { t: "Le label SecNumedu", d: "L'ANSSI labellise des formations supérieures en cybersécurité. Sa liste est un bon point de départ pour chercher une école." },
-    { t: "Le Campus Cyber", d: "À La Défense depuis 2022, il rassemble entreprises, écoles, chercheurs et services de l'État." },
-    { t: "Les grands rendez-vous", d: "Le Forum InCyber (ex-FIC) à Lille et l'European Cyber Week à Rennes, où écoles et entreprises se rencontrent." }
+  qs: [
+    { q: "Tu veux savoir si une formation supérieure en cybersécurité a été examinée par l'ANSSI. Que cherches-tu sur sa page ?",
+      o: ["Le label SecNumedu", "La certification Qualiopi", "La norme ISO 27001", "Le nombre d'abonnés sur LinkedIn"],
+      lesson: ["SecNumedu est le label de l'ANSSI pour les formations supérieures en cybersécurité. La liste des formations labellisées est publique : c'est un très bon point de départ pour ta liste d'écoles.", "Qualiopi est une certification sur la qualité des organismes de formation (utile pour les financements), pas sur le contenu cyber. ISO 27001 certifie la sécurité d'une organisation, pas un diplôme."],
+      ex: "Pour ta liste, tu peux croiser : label SecNumedu, école publique, admission avec un bac+2." },
+    { q: "Une école d'ingénieurs est « habilitée par la CTI ». Qu'est-ce que ça garantit ?",
+      o: ["Qu'elle délivre un vrai diplôme d'ingénieur reconnu par l'État", "Qu'elle est gratuite", "Qu'elle est spécialisée en cybersécurité", "Qu'elle accepte tous les candidats"],
+      lesson: ["La CTI (Commission des titres d'ingénieur) autorise les écoles à délivrer le titre d'ingénieur diplômé. Sans cette habilitation, le mot « ingénieur » dans le nom d'une formation ne garantit rien.", "Certaines formations s'appellent « Bachelor » ou « Mastère » et ne sont pas des diplômes d'ingénieur : vérifie toujours la CTI."],
+      ex: "Sur le site de la CTI, on peut chercher une école et voir si elle est habilitée, et jusqu'à quand." },
+    { q: "Avec un bac+2 comme ton BTS, par quelle voie entre-t-on le plus souvent dans une école d'ingénieurs ?",
+      o: ["L'admission sur titre : dossier puis entretien", "Uniquement les concours après une prépa", "Ce n'est pas possible", "Un tirage au sort"],
+      lesson: ["Beaucoup d'écoles recrutent des titulaires d'un bac+2 (BTS, BUT, L2) directement en première année du cycle ingénieur, sur dossier et entretien : c'est l'admission sur titre, ou admission parallèle.", "Les concours, eux, concernent surtout les élèves de classes préparatoires. Ta voie est donc le dossier : notes, projets, motivation et profil cyber."],
+      ex: "Un dossier typique : relevés de notes, lettre de motivation, CV, parfois un test d'anglais ou de maths, puis un entretien." }
   ],
   q: "Quel label de l'ANSSI repère les formations supérieures en cybersécurité ?", a: "SecNumedu.",
-  why: "Une formation labellisée SecNumedu a été examinée par l'ANSSI : utile pour faire ta liste d'écoles." },
+  why: "Pour une école d'ingénieurs, vérifie aussi l'habilitation de la CTI." },
+
 { id: "f04", theme: "Le phishing (hameçonnage)",
-  items: [
-    { t: "Le principe", d: "Un faux message (mail, SMS, réseau social) imite une banque, La Poste ou l'Assurance maladie pour te voler identifiants ou argent." },
-    { t: "Les signes", d: "L'urgence (« votre compte sera bloqué »), un lien dont l'adresse ne correspond pas au vrai site, une demande de mot de passe ou de code." },
-    { t: "Le réflexe", d: "Ne clique pas : va toi-même sur le site officiel. Un SMS frauduleux se signale en le transférant au 33700." }
+  qs: [
+    { q: "SMS reçu : « Colissimo : votre colis est bloqué, réglez 1,99 € de frais ici : colis-livraison-fr.info ». Quel est le signe le plus fiable de l'arnaque ?",
+      o: ["L'adresse du lien n'est pas celle du site officiel", "Le montant est faible", "Le message parle d'un colis", "Le message est court"],
+      lesson: ["Le phishing imite un organisme de confiance (La Poste, une banque, l'Assurance maladie) pour te faire cliquer. Le petit montant est un piège : le vrai but est de récupérer ta carte bancaire.", "Le signe le plus fiable est l'adresse du site. La Poste utilise laposte.fr, pas un nom inventé avec « fr » glissé dedans."],
+      ex: "Le réflexe : ne clique pas. Va toi-même sur le site officiel ou dans l'application, et transfère le SMS frauduleux au 33700 pour le signaler." },
+    { q: "Un lien affiche « www.mabanque.fr ». En passant la souris dessus, la vraie adresse est « mabanque.fr.secure-login.net ». À quel site mène-t-il ?",
+      o: ["secure-login.net", "mabanque.fr", "Aux deux", "Impossible à savoir"],
+      lesson: ["Une adresse se lit à partir de la fin : le vrai site, c'est le nom juste avant l'extension (.net, .fr, .com). Ici, c'est secure-login.net. Tout ce qui est devant (« mabanque.fr. ») n'est qu'un sous-domaine, que l'escroc choisit librement.", "Le texte affiché d'un lien peut être n'importe quoi : seule compte l'adresse réelle, visible en survolant le lien sur ordinateur ou en appuyant longuement sur téléphone."],
+      ex: "connexion.mabanque.fr mène bien à mabanque.fr. mabanque.fr.connexion.com mène à connexion.com." },
+    { q: "Tu as tapé ton mot de passe sur un faux site. Que fais-tu en premier ?",
+      o: ["Je change ce mot de passe tout de suite, partout où je l'utilise, et j'active la double authentification", "Rien, je n'ai pas validé de paiement", "Je supprime le message", "J'éteins mon téléphone"],
+      lesson: ["L'escroc a ton mot de passe dès que tu l'as tapé. Il faut le changer immédiatement, sur le vrai site, et partout où tu utilisais le même.", "Active ensuite la double authentification : même avec ton mot de passe, il ne pourra plus entrer sans le second facteur."],
+      ex: "Si tu as donné ta carte bancaire, fais opposition auprès de ta banque. Tu peux aussi suivre les conseils de cybermalveillance.gouv.fr." }
   ],
   q: "Que cherche à obtenir un phishing ?", a: "Des identifiants, des données ou de l'argent, en se faisant passer pour un organisme de confiance.",
   why: "Le phishing attaque l'humain, pas la machine : c'est souvent la porte d'entrée des grosses attaques." },
+
 { id: "f05", theme: "Les mots de passe",
-  items: [
-    { t: "La longueur compte le plus", d: "Une phrase de passe de plusieurs mots est plus dure à deviner qu'un mot court avec quelques symboles." },
-    { t: "Un mot de passe par site", d: "Sinon, une fuite sur un site permet d'entrer dans tous tes comptes : c'est le credential stuffing." },
-    { t: "Le gestionnaire", d: "Un gestionnaire de mots de passe (Bitwarden, KeePass…) les crée et les retient pour toi. Tu n'en retiens plus qu'un." }
+  qs: [
+    { q: "Lequel est le plus difficile à deviner pour un programme qui essaie des milliards de combinaisons ?",
+      o: ["cheval-agrafe-batterie-violet-nuage", "P@ss1!", "Tr0ub4dor", "12345678"],
+      lesson: ["Chaque caractère ajouté multiplie le nombre de combinaisons à essayer. La longueur compte donc plus que quelques symboles : une phrase de passe de plusieurs mots est bien plus solide qu'un mot court « compliqué ».", "Remplacer des lettres par des chiffres (a → @, o → 0) ne trompe pas les logiciels : ils testent ces substitutions en premier."],
+      ex: "Un mot de passe de 8 caractères peut tomber en quelques heures ; une phrase de 5 mots tirés au hasard résiste beaucoup plus longtemps." },
+    { q: "Ton mot de passe Instagram a fuité. Tu utilises le même pour ta boîte mail. Quel est le risque ?",
+      o: ["Un programme va essayer automatiquement ce même mot de passe sur ton mail : c'est le credential stuffing", "Aucun, ce sont deux sites différents", "Seul Instagram est concerné", "Ton mail est protégé d'office"],
+      lesson: ["Le credential stuffing consiste à reprendre des identifiants volés sur un site et à les essayer automatiquement sur des centaines d'autres. Ça marche parce que beaucoup de gens réutilisent le même mot de passe.", "Ta boîte mail est le compte le plus précieux : elle permet de réinitialiser tous les autres. Elle mérite un mot de passe unique et la double authentification."],
+      ex: "La solution : un mot de passe différent par site, retenu par un gestionnaire de mots de passe (Bitwarden, KeePass…)." },
+    { q: "Comment savoir si ton adresse mail apparaît dans une fuite de données connue ?",
+      o: ["Sur haveibeenpwned.com", "En le demandant à la CNIL", "Google prévient tout le monde automatiquement", "C'est impossible"],
+      lesson: ["Have I Been Pwned est un service gratuit, créé par le chercheur Troy Hunt, qui rassemble les fuites publiques. Tu tapes ton adresse, il te dit dans quelles fuites elle apparaît.", "Si ton adresse y figure, change le mot de passe du site concerné, et de tous les sites où tu utilisais le même."],
+      ex: "Beaucoup de navigateurs et de gestionnaires de mots de passe préviennent aussi quand un mot de passe enregistré apparaît dans une fuite." }
   ],
   q: "Qu'est-ce que le credential stuffing ?", a: "Réutiliser des identifiants volés sur un site pour essayer de se connecter à d'autres sites.",
-  why: "Ça marche parce que beaucoup de gens réutilisent le même mot de passe partout." },
+  why: "Un mot de passe différent par site rend cette attaque inutile." },
+
 { id: "f06", theme: "L'authentification à plusieurs facteurs",
-  items: [
-    { t: "Les trois facteurs", d: "Ce que tu sais (un mot de passe), ce que tu possèdes (un téléphone, une clé), ce que tu es (une empreinte)." },
-    { t: "Le MFA ou 2FA", d: "Combiner au moins deux facteurs différents : un mot de passe volé ne suffit plus pour entrer." },
-    { t: "Tous ne se valent pas", d: "Le code par SMS est le plus faible (vol de numéro, le SIM swapping). Une application d'authentification ou une clé physique est plus solide." }
+  qs: [
+    { q: "Tu te connectes avec ton mot de passe, puis avec un code reçu par SMS. Combien de catégories de facteurs utilises-tu ?",
+      o: ["2", "1", "3"],
+      lesson: ["Il existe trois catégories : ce que tu sais (un mot de passe, un code), ce que tu possèdes (un téléphone, une clé), ce que tu es (une empreinte, ton visage).", "Le mot de passe, c'est ce que tu sais ; le SMS prouve que tu possèdes ton téléphone. Deux catégories différentes : c'est une vraie authentification à deux facteurs (2FA)."],
+      ex: "Un retrait au distributeur combine aussi deux facteurs : la carte (possédée) et le code (su)." },
+    { q: "Un site demande ton mot de passe, puis le nom de ton premier animal. Est-ce une vraie double authentification ?",
+      o: ["Non : ce sont deux choses que l'on sait", "Oui : il y a deux étapes", "Oui, si le nom de l'animal est long"],
+      lesson: ["Deux étapes ne font pas deux facteurs. Le mot de passe et la question secrète sont tous les deux « ce que tu sais » : un pirate qui t'a espionné ou qui fouille tes réseaux sociaux peut connaître les deux.", "Une vraie double authentification combine deux catégories différentes."],
+      ex: "Les réponses aux questions secrètes se trouvent souvent sur les réseaux sociaux : nom de l'animal, ville de naissance…" },
+    { q: "Quel second facteur résiste le mieux à un faux site de phishing ?",
+      o: ["Une clé de sécurité physique (norme FIDO2)", "Un code reçu par SMS", "Un code d'une application d'authentification", "Une question secrète"],
+      lesson: ["Une clé FIDO2 (ou une passkey) vérifie elle-même l'adresse du site : sur un faux site, elle ne répond tout simplement pas. Tu ne peux pas te faire piéger, même en cliquant.", "Le code SMS est le plus faible : un escroc peut se faire attribuer ton numéro (le SIM swapping). Le code d'une application est meilleur, mais tu peux encore le taper sur un faux site."],
+      ex: "Classement du plus faible au plus solide : SMS, application d'authentification, clé physique ou passkey." }
   ],
   q: "Quelles sont les trois catégories de facteurs d'authentification ?", a: "Ce que je sais, ce que je possède, ce que je suis.",
-  why: "Deux facteurs de la même catégorie (deux mots de passe) ne font pas une vraie double authentification." },
-{ id: "f07", theme: "Le rançongiciel (ransomware)",
-  items: [
-    { t: "Le principe", d: "Un logiciel malveillant chiffre les fichiers de la victime, puis les attaquants réclament une rançon contre la clé." },
-    { t: "La double extorsion", d: "Avant de chiffrer, ils volent aussi les données et menacent de les publier si la victime ne paie pas." },
-    { t: "Les hôpitaux touchés", d: "En août 2022, le centre hospitalier de Corbeil-Essonnes a été paralysé par un rançongiciel, revendiqué par le groupe LockBit." }
+  why: "Deux facteurs de la même catégorie ne font pas une vraie double authentification." },
+
+{ id: "f07", theme: "Le rançongiciel",
+  qs: [
+    { q: "Une entreprise restaure tout grâce à ses sauvegardes après un rançongiciel. Les attaquants la menacent quand même. De quoi ?",
+      o: ["De publier les données qu'ils ont volées avant de tout chiffrer", "De recommencer le lendemain", "De porter plainte contre elle", "De rien, ils ont perdu"],
+      lesson: ["Un rançongiciel chiffre les fichiers et réclame une rançon contre la clé. Mais aujourd'hui, les attaquants volent souvent les données avant de chiffrer : c'est la double extorsion.", "Même avec de bonnes sauvegardes, la victime reste menacée de voir ses données publiées. C'est pour ça qu'il faut aussi détecter les fuites de données, pas seulement savoir restaurer."],
+      ex: "En août 2022, le centre hospitalier de Corbeil-Essonnes a été paralysé par un rançongiciel revendiqué par le groupe LockBit, puis des données ont été publiées." },
+    { q: "Par où un rançongiciel entre-t-il le plus souvent dans une entreprise ?",
+      o: ["Un mail piégé, un accès à distance mal protégé ou une faille non corrigée", "Uniquement par des clés USB", "Par le Wi-Fi des voisins", "Par l'écran de l'ordinateur"],
+      lesson: ["Les portes d'entrée classiques : un mail de phishing avec une pièce jointe ou un lien, un accès à distance (bureau à distance, VPN) protégé par un simple mot de passe, ou une faille connue qui n'a pas été corrigée.", "Une fois entrés, les attaquants explorent le réseau pendant des jours, souvent sans être vus, avant de lancer le chiffrement d'un coup."],
+      ex: "Mesures de base : mises à jour, double authentification sur les accès à distance, sauvegardes hors ligne." },
+    { q: "Que recommandent les autorités françaises face à une demande de rançon ?",
+      o: ["Ne pas payer : rien ne garantit la clé, et ça finance les criminels. Porter plainte.", "Payer vite pour récupérer les données", "Payer seulement si c'est moins de 1 000 €", "Négocier seul en secret"],
+      lesson: ["L'ANSSI et cybermalveillance.gouv.fr recommandent de ne pas payer : la clé peut ne jamais arriver, les données peuvent être publiées quand même, et l'argent finance de nouvelles attaques.", "Il faut isoler les machines touchées, porter plainte, et notifier la CNIL si des données personnelles sont concernées."],
+      ex: "Une victime qui paie est souvent ciblée à nouveau : elle a montré qu'elle payait." }
   ],
   q: "Qu'est-ce que la double extorsion ?", a: "Chiffrer les données de la victime ET menacer de publier celles qui ont été volées.",
   why: "Même avec de bonnes sauvegardes, la victime reste menacée par la publication des données." },
+
 { id: "f08", theme: "WannaCry, 2017",
-  items: [
-    { t: "Mai 2017", d: "Un rançongiciel qui se propageait tout seul, comme un ver, a touché des centaines de milliers d'ordinateurs dans plus de 150 pays." },
-    { t: "La faille", d: "Il exploitait une faille du partage de fichiers de Windows (SMB), via un outil appelé EternalBlue, qui avait fuité de la NSA." },
-    { t: "La leçon", d: "Microsoft avait publié le correctif en mars, deux mois avant. Les victimes n'avaient pas fait leurs mises à jour." }
+  qs: [
+    { q: "En mai 2017, WannaCry infecte des centaines de milliers d'ordinateurs. Microsoft avait publié le correctif de la faille…",
+      o: ["Deux mois avant l'attaque", "Le lendemain de l'attaque", "Un an après", "Jamais"],
+      lesson: ["Le correctif (MS17-010) était sorti en mars 2017. Les victimes étaient surtout des ordinateurs qui n'avaient pas fait leurs mises à jour, ou des versions de Windows trop anciennes.", "C'est la leçon principale : beaucoup de grosses attaques réussissent sur des failles déjà connues et déjà corrigées."],
+      ex: "Après l'attaque, Microsoft a même publié un correctif pour Windows XP, qui n'était plus maintenu depuis 2014." },
+    { q: "Pourquoi WannaCry s'est-il propagé aussi vite d'un ordinateur à l'autre ?",
+      o: ["C'était un ver : il se copiait tout seul par le réseau, sans que personne clique", "Chaque victime devait ouvrir un mail", "Il passait par les imprimantes", "Il se propageait par SMS"],
+      lesson: ["Un ver se propage tout seul : une fois sur une machine, il cherche d'autres machines vulnérables sur le réseau et s'y copie. Pas besoin d'action humaine.", "WannaCry utilisait une faille du partage de fichiers de Windows (le protocole SMB), via un outil appelé EternalBlue, qui avait fuité de la NSA."],
+      ex: "Un seul ordinateur non mis à jour dans un réseau peut suffire à infecter tous les autres ordinateurs vulnérables." },
+    { q: "Quel grand service public britannique a été fortement perturbé par WannaCry ?",
+      o: ["Le NHS, le système de santé", "Le métro de Londres", "La BBC", "La Banque d'Angleterre"],
+      lesson: ["Des hôpitaux britanniques du NHS ont dû annuler des rendez-vous et dévier des ambulances, car beaucoup de leurs ordinateurs étaient anciens et non mis à jour.", "WannaCry a montré qu'une cyberattaque peut avoir des conséquences très concrètes sur la santé des gens."],
+      ex: "La propagation a été freinée par un chercheur, Marcus Hutchins, qui a découvert et activé un « interrupteur » caché dans le code." }
   ],
   q: "Quelle est la leçon principale de WannaCry ?", a: "Appliquer les mises à jour : le correctif existait deux mois avant l'attaque.",
   why: "Beaucoup de grosses attaques réussissent sur des failles connues et déjà corrigées." },
-{ id: "f09", theme: "Le vocabulaire de base",
-  items: [
-    { t: "Vulnérabilité", d: "Une faiblesse : un bug, une mauvaise configuration, un mot de passe trop simple." },
-    { t: "Exploit", d: "Le programme ou la technique qui profite concrètement de cette faiblesse." },
-    { t: "Risque", d: "La probabilité qu'une menace exploite une vulnérabilité, multipliée par l'impact. On ne supprime jamais tout le risque : on le réduit." }
+
+{ id: "f09", theme: "Vulnérabilité, exploit, risque",
+  qs: [
+    { q: "Un site tourne sur une vieille version de WordPress qui contient une faille connue. Cette faille est…",
+      o: ["Une vulnérabilité", "Un exploit", "Une menace", "Un correctif"],
+      lesson: ["Une vulnérabilité est une faiblesse : un bug, une mauvaise configuration, un mot de passe trop simple, un logiciel pas à jour.", "Elle ne fait rien toute seule : il faut que quelqu'un l'exploite. Mais tant qu'elle existe, la porte est ouverte."],
+      ex: "Un mot de passe « admin » laissé par défaut sur une caméra est une vulnérabilité." },
+    { q: "Un programme publié sur Internet permet de prendre le contrôle de ces sites WordPress en une seule commande. Ce programme est…",
+      o: ["Un exploit", "Une vulnérabilité", "Un correctif", "Un pare-feu"],
+      lesson: ["Un exploit est le programme ou la technique qui profite concrètement d'une vulnérabilité. Quand un exploit public existe, n'importe qui peut attaquer, même sans compétences.", "C'est pour ça qu'une faille avec un exploit disponible doit être corrigée en urgence."],
+      ex: "La menace, elle, c'est celui qui pourrait attaquer : un pirate, un robot qui scanne Internet, un employé malveillant." },
+    { q: "Une faille grave existe sur un serveur de test éteint et débranché. Une faille moyenne existe sur le site de paiement. Laquelle corriger d'abord ?",
+      o: ["Celle du site de paiement", "Celle du serveur de test", "Aucune des deux"],
+      lesson: ["Le risque, c'est la probabilité qu'une attaque arrive, multipliée par son impact. Un serveur éteint et débranché ne peut pas être attaqué depuis Internet : probabilité presque nulle.", "Le site de paiement est exposé et manipule de l'argent : même une faille moyenne y représente un risque élevé. On ne supprime jamais tout le risque, on le réduit en commençant par le plus important."],
+      ex: "Les équipes de sécurité ne corrigent pas les failles dans l'ordre où elles les trouvent, mais selon le risque." }
   ],
   q: "Quelle est la différence entre une vulnérabilité et un exploit ?", a: "La vulnérabilité est la faiblesse ; l'exploit est le moyen concret d'en profiter.",
-  why: "Une vulnérabilité sans exploit connu reste dangereuse, mais elle est moins urgente à corriger." },
+  why: "Une faille avec un exploit public se corrige en urgence." },
+
 { id: "f10", theme: "CVE et CVSS",
-  items: [
-    { t: "Le CVE", d: "Un identifiant public unique pour chaque vulnérabilité connue, par exemple CVE-2021-44228. Le système existe depuis 1999." },
-    { t: "Le score CVSS", d: "Une note de gravité de 0 à 10. De 9 à 10, la faille est dite critique." },
-    { t: "À quoi ça sert", d: "Les équipes de sécurité surveillent les CVE de leurs logiciels et corrigent d'abord les plus graves." }
+  qs: [
+    { q: "Que désigne « CVE-2021-44228 » ?",
+      o: ["L'identifiant public d'une vulnérabilité précise", "Un virus", "Une loi européenne", "Un logiciel antivirus"],
+      lesson: ["Un CVE (Common Vulnerabilities and Exposures) est un identifiant unique donné à chaque vulnérabilité publique. Format : CVE, l'année, puis un numéro.", "Grâce à lui, tout le monde parle de la même faille : éditeurs, chercheurs, outils de scan. Le système existe depuis 1999."],
+      ex: "CVE-2021-44228 est la faille Log4Shell, découverte en décembre 2021." },
+    { q: "Une faille a un score CVSS de 9,8. Comment la qualifie-t-on ?",
+      o: ["Critique", "Élevée", "Moyenne", "Faible"],
+      lesson: ["Le score CVSS mesure la gravité d'une faille, de 0 à 10. Les paliers : de 0,1 à 3,9 faible ; de 4 à 6,9 moyenne ; de 7 à 8,9 élevée ; de 9 à 10 critique.", "Il tient compte, par exemple, de la facilité d'attaque (à distance ou non, besoin d'un compte ou non) et des conséquences."],
+      ex: "Une faille exploitable à distance, sans compte et qui donne le contrôle total de la machine obtient un score proche de 10." },
+    { q: "Ton équipe doit corriger trois failles, de scores CVSS 5,3, 9,1 et 7,5, toutes sur des serveurs exposés. Dans quel ordre, en général ?",
+      o: ["9,1, puis 7,5, puis 5,3", "Dans l'ordre de découverte", "5,3 d'abord, c'est plus simple", "Peu importe"],
+      lesson: ["On commence par les plus graves. Le score CVSS donne un premier ordre de priorité.", "On ajuste ensuite selon le contexte : une faille moins bien notée mais déjà exploitée par des attaquants, ou exposée sur Internet, peut passer devant."],
+      ex: "Les avis du CERT-FR indiquent souvent si une faille est déjà exploitée : c'est un critère d'urgence." }
   ],
   q: "Que mesure le score CVSS ?", a: "La gravité d'une vulnérabilité, sur une échelle de 0 à 10.",
   why: "Le CVE dit de quelle faille on parle, le CVSS dit à quel point elle est grave." },
+
 { id: "f11", theme: "Log4Shell, 2021",
-  items: [
-    { t: "La bibliothèque", d: "Log4j est une bibliothèque Java qui sert à écrire des journaux. Elle était utilisée dans d'innombrables logiciels." },
-    { t: "La faille", d: "En décembre 2021, on découvre qu'un simple texte écrit dans un journal pouvait faire exécuter du code à distance. Score CVSS : 10." },
-    { t: "La leçon", d: "Un petit composant open source peut exposer des millions de systèmes. Il faut savoir quelles dépendances on utilise." }
+  qs: [
+    { q: "Log4j, au cœur de la faille Log4Shell, c'est…",
+      o: ["Une bibliothèque Java qui sert à écrire des journaux", "Un virus", "Un pare-feu", "Un langage de programmation"],
+      lesson: ["Log4j est une bibliothèque open source très utilisée : elle permet aux programmes Java d'écrire des journaux (les « logs »), qui enregistrent ce qui se passe.", "Elle était présente dans d'innombrables logiciels : serveurs d'entreprise, applications, jeux, objets connectés."],
+      ex: "Une bibliothèque est un morceau de code réutilisable que les développeurs intègrent dans leurs programmes plutôt que de tout réécrire." },
+    { q: "Pourquoi Log4Shell était-elle si facile à exploiter ?",
+      o: ["Il suffisait que l'application enregistre dans ses journaux un texte envoyé par l'attaquant", "Il fallait un accès physique au serveur", "Il fallait le mot de passe administrateur", "Il fallait être sur le même Wi-Fi"],
+      lesson: ["Les applications enregistrent souvent ce que tapent les utilisateurs : un pseudo, une recherche, un en-tête web. Avec Log4Shell, un texte spécial écrit dans un journal faisait exécuter du code à distance.", "N'importe qui pouvait donc attaquer, sans compte, juste en envoyant un texte. D'où le score CVSS maximal : 10."],
+      ex: "Des joueurs ont pu attaquer des serveurs Minecraft simplement en tapant le texte piégé dans le chat du jeu." },
+    { q: "Beaucoup d'entreprises ne savaient même pas si elles étaient touchées. Pourquoi ?",
+      o: ["Log4j était caché dans les dépendances de leurs logiciels", "Elles n'avaient pas Internet", "La faille était gardée secrète", "Elles n'utilisaient que Windows"],
+      lesson: ["Un logiciel utilise des bibliothèques, qui utilisent elles-mêmes d'autres bibliothèques : ce sont les dépendances. Log4j se trouvait souvent plusieurs niveaux en dessous, invisible.", "Depuis, on pousse les éditeurs à fournir une liste des composants de leurs logiciels, appelée SBOM (Software Bill of Materials), comme une liste d'ingrédients."],
+      ex: "Un petit composant gratuit, maintenu par quelques bénévoles, peut exposer des millions de systèmes." }
   ],
   q: "Pourquoi Log4Shell a-t-il été si grave ?", a: "Log4j était présent partout, et un simple texte écrit dans un journal permettait d'exécuter du code à distance.",
-  why: "C'est le CVE-2021-44228, l'exemple du flash sur les CVE." },
+  why: "C'est le CVE-2021-44228, avec un score CVSS de 10." },
+
 { id: "f12", theme: "Les ports à connaître",
-  items: [
-    { t: "22, 80, 443", d: "22 pour SSH (administration à distance chiffrée), 80 pour HTTP, 443 pour HTTPS." },
-    { t: "21, 23, 25, 53", d: "21 FTP et 23 Telnet (non chiffrés, à éviter), 25 SMTP pour le mail, 53 DNS." },
-    { t: "3389", d: "Le bureau à distance de Windows (RDP). Exposé sur Internet, c'est une cible très fréquente." }
+  qs: [
+    { q: "Un administrateur se connecte à distance à un serveur Linux, en ligne de commande et de façon chiffrée. Quel port utilise-t-il par défaut ?",
+      o: ["22", "21", "23", "80"],
+      lesson: ["Un port est un numéro qui indique à quel service s'adresse une connexion sur une machine. Le port 22 est celui de SSH, l'administration à distance chiffrée.", "Les plus courants : 22 SSH, 80 HTTP, 443 HTTPS, 53 DNS, 25 SMTP (mail), 3389 RDP (bureau à distance de Windows)."],
+      ex: "La commande ssh ubuntu@192.168.1.20 se connecte par défaut sur le port 22 de cette machine." },
+    { q: "Un scan montre le port 23 (Telnet) ouvert sur un routeur. Pourquoi est-ce un problème ?",
+      o: ["Telnet transmet tout en clair, mot de passe compris", "Telnet est trop lent", "C'est un port réservé aux jeux", "Ce n'est pas un problème"],
+      lesson: ["Telnet et FTP (port 21) sont d'anciens protocoles non chiffrés : quelqu'un qui écoute le réseau voit passer les mots de passe en clair.", "On les remplace par leurs versions chiffrées : SSH à la place de Telnet, SFTP à la place de FTP. Et on ferme tout port qui ne sert pas : chaque port ouvert est une porte d'entrée."],
+      ex: "Avec Wireshark, sur un réseau de test, on peut lire un mot de passe Telnet en entier dans les paquets capturés." },
+    { q: "Tu visites un site avec le cadenas dans la barre d'adresse. Sur quel port ton navigateur se connecte-t-il par défaut ?",
+      o: ["443", "80", "22", "8080"],
+      lesson: ["Le cadenas indique HTTPS, qui utilise par défaut le port 443. HTTP, sans chiffrement, utilise le port 80.", "La plupart des sites redirigent automatiquement du port 80 vers le port 443 pour forcer le chiffrement."],
+      ex: "Le port 3389 (bureau à distance) exposé sur Internet est une cible très fréquente des rançongiciels." }
   ],
   q: "Quel est le port de SSH ? Et celui de HTTPS ?", a: "22 pour SSH, 443 pour HTTPS.",
   why: "Un port ouvert est une porte d'entrée : on ne laisse ouverts que ceux qui servent." },
+
 { id: "f13", theme: "Hachage ou chiffrement ?",
-  items: [
-    { t: "Le chiffrement", d: "Réversible : avec la clé, on retrouve le message d'origine." },
-    { t: "Le hachage", d: "Une empreinte à sens unique et de taille fixe, comme SHA-256. On ne peut pas revenir au texte." },
-    { t: "Les mots de passe", d: "Un site sérieux stocke une empreinte lente et salée (bcrypt, Argon2), jamais le mot de passe en clair." }
+  qs: [
+    { q: "Quand tu cliques sur « mot de passe oublié », un site t'envoie ton mot de passe actuel en clair par mail. Qu'est-ce que ça révèle ?",
+      o: ["Le site stocke ton mot de passe de façon récupérable : c'est une mauvaise pratique", "Le site est très bien sécurisé", "Le site l'a deviné", "Rien de particulier"],
+      lesson: ["Un site sérieux ne connaît pas ton mot de passe : il en stocke une empreinte, obtenue par hachage. Le hachage est à sens unique : on ne peut pas revenir de l'empreinte au mot de passe.", "Si le site peut te renvoyer ton mot de passe, c'est qu'il le garde en clair ou chiffré de façon réversible. En cas de fuite, tous les mots de passe seraient lisibles."],
+      ex: "Un bon site t'envoie un lien pour choisir un nouveau mot de passe, jamais l'ancien." },
+    { q: "On calcule l'empreinte SHA-256 de « bonjour », puis de « Bonjour ». Les deux empreintes sont…",
+      o: ["Complètement différentes", "Identiques", "Presque identiques, à une lettre près"],
+      lesson: ["Une fonction de hachage donne une empreinte de taille fixe. Le moindre changement dans le texte change complètement l'empreinte : c'est l'effet avalanche.", "C'est ce qui permet de vérifier qu'un fichier n'a pas été modifié : on compare son empreinte à celle publiée par l'éditeur."],
+      ex: "Début des empreintes SHA-256 : « bonjour » donne 2cb4b1431b84ec15…, « Bonjour » donne 9172e8eec99f144f…" },
+    { q: "Deux utilisateurs ont le même mot de passe. Grâce au « sel », leurs empreintes stockées sont…",
+      o: ["Différentes", "Identiques"],
+      lesson: ["Le sel est une valeur aléatoire, différente pour chaque utilisateur, ajoutée au mot de passe avant le hachage. Deux mots de passe identiques donnent alors deux empreintes différentes.", "Sans sel, un pirate pourrait casser d'un coup tous les comptes qui partagent un mot de passe courant. On utilise aussi des fonctions volontairement lentes, comme bcrypt ou Argon2, pour ralentir les attaques."],
+      ex: "Le chiffrement, lui, est réversible : avec la clé, on retrouve le message. C'est fait pour transmettre des secrets, pas pour stocker des mots de passe." }
   ],
   q: "Pourquoi stocke-t-on les mots de passe hachés plutôt que chiffrés ?", a: "Le hachage est à sens unique : même en volant la base, on ne retrouve pas directement les mots de passe.",
-  why: "Le sel (une valeur aléatoire ajoutée) empêche de casser tous les mots de passe identiques d'un coup." },
-{ id: "f14", theme: "Symétrique et asymétrique",
-  items: [
-    { t: "Symétrique", d: "La même clé chiffre et déchiffre, comme AES. C'est rapide, mais il faut partager la clé." },
-    { t: "Asymétrique", d: "Une clé publique pour chiffrer, une clé privée pour déchiffrer, comme RSA. La clé publique peut être donnée à tout le monde." },
-    { t: "HTTPS combine les deux", d: "L'asymétrique sert à se mettre d'accord sur une clé, puis le symétrique chiffre toute la conversation." }
+  why: "Le sel empêche de casser d'un coup tous les mots de passe identiques." },
+
+{ id: "f14", theme: "Chiffrement symétrique et asymétrique",
+  qs: [
+    { q: "Tu veux que n'importe qui puisse t'envoyer un message secret, sans jamais vous être rencontrés. Quelle clé publies-tu ?",
+      o: ["Ta clé publique", "Ta clé privée", "Une clé symétrique partagée", "Aucune clé"],
+      lesson: ["En chiffrement asymétrique, chacun a deux clés liées. Ce qui est chiffré avec la clé publique ne peut être déchiffré qu'avec la clé privée.", "Tu publies ta clé publique : tout le monde peut chiffrer un message pour toi, mais toi seul, avec ta clé privée, peux le lire. La clé privée ne se partage jamais."],
+      ex: "Image : la clé publique est un cadenas ouvert que tu distribues ; seul toi as la clé qui l'ouvre." },
+    { q: "AES, l'algorithme qui chiffre la plupart des données aujourd'hui, est…",
+      o: ["Symétrique : la même clé chiffre et déchiffre", "Asymétrique : une clé publique et une clé privée", "Une fonction de hachage"],
+      lesson: ["En chiffrement symétrique, la même clé sert à chiffrer et à déchiffrer. C'est très rapide, mais il faut que les deux personnes aient la clé, ce qui pose le problème de la partager.", "L'asymétrique (RSA, courbes elliptiques) règle ce problème, mais il est beaucoup plus lent."],
+      ex: "HTTPS combine les deux : l'asymétrique sert à se mettre d'accord sur une clé, puis AES chiffre toute la conversation." },
+    { q: "Le site « remboursement-impots-gouv.info » affiche le cadenas HTTPS. Qu'est-ce que ça veut dire ?",
+      o: ["La connexion est chiffrée, mais le site peut très bien être une arnaque", "Le site est officiel", "Le site a été vérifié par l'État", "Le site ne peut pas voler de données"],
+      lesson: ["Le cadenas garantit seulement que la connexion entre toi et le site est chiffrée : personne ne peut lire ce que tu envoies en chemin. Il ne dit rien de l'honnêteté du site.", "Obtenir un certificat HTTPS est gratuit et automatique : la plupart des sites de phishing ont le cadenas."],
+      ex: "Le vrai site des impôts est impots.gouv.fr. Vérifie toujours le nom du site, pas seulement le cadenas." }
   ],
   q: "En chiffrement asymétrique, quelle clé garde-t-on secrète ?", a: "La clé privée.",
-  why: "Le cadenas de HTTPS veut dire que la connexion est chiffrée, pas que le site est honnête." },
-{ id: "f15", theme: "Red team, blue team",
-  items: [
-    { t: "Red team", d: "Elle joue les attaquants, avec autorisation, pour tester les défenses d'une organisation." },
-    { t: "Blue team", d: "Elle défend : surveillance, détection et réponse aux incidents." },
-    { t: "Purple team", d: "Les deux travaillent ensemble pour améliorer ce que la défense sait détecter." }
+  why: "Le cadenas HTTPS veut dire que la connexion est chiffrée, pas que le site est honnête." },
+
+{ id: "f15", theme: "Red team, blue team, purple team",
+  qs: [
+    { q: "Une entreprise paie une équipe pour s'introduire dans son réseau comme de vrais attaquants, pendant trois semaines, sans prévenir les employés. C'est…",
+      o: ["Une red team", "Une blue team", "Un SOC", "Un audit de code"],
+      lesson: ["La red team joue les attaquants, avec autorisation, pour tester les défenses en conditions réelles : technique, mais aussi humaine (phishing, accès physique).", "Contrairement à un test d'intrusion classique, plus court et limité à un périmètre, une red team cherche à atteindre un objectif, par exemple les données de la direction, par tous les moyens autorisés."],
+      ex: "La red team écrit ensuite un rapport : comment elle est entrée, ce qu'elle a pu atteindre, et ce que la défense a vu ou raté." },
+    { q: "L'équipe qui surveille les alertes et arrête l'attaque en cours, c'est…",
+      o: ["La blue team", "La red team", "La purple team"],
+      lesson: ["La blue team défend : elle surveille les systèmes, détecte les attaques, y répond et renforce la sécurité.", "Le SOC (centre de surveillance) fait partie de la blue team."],
+      ex: "TryHackMe propose des parcours des deux côtés : attaque (pentest) et défense (analyste SOC)." },
+    { q: "Quel est le but d'un exercice purple team ?",
+      o: ["Que l'attaque et la défense travaillent ensemble pour améliorer la détection", "Changer les couleurs du logo", "Remplacer la blue team", "Tester uniquement les mots de passe"],
+      lesson: ["En purple team, la red team attaque technique par technique, et la blue team vérifie en direct ce qu'elle détecte. Quand une attaque passe inaperçue, on règle la détection tout de suite.", "C'est plus efficace qu'un rapport lu des semaines plus tard."],
+      ex: "« J'utilise telle technique maintenant. — On ne voit rien. — Alors ajoutons une règle de détection et réessayons. »" }
   ],
   q: "Que fait une blue team ?", a: "Elle défend : surveillance, détection et réponse aux incidents.",
-  why: "TryHackMe propose des parcours des deux côtés : attaque (pentest) et défense (SOC)." },
+  why: "Red team : attaque autorisée. Blue team : défense. Purple team : les deux ensemble." },
+
 { id: "f16", theme: "Le SOC",
-  items: [
-    { t: "Le Security Operations Center", d: "L'équipe qui surveille les systèmes d'une organisation, souvent 24 heures sur 24." },
-    { t: "Les niveaux", d: "L'analyste de niveau 1 trie les alertes ; les niveaux 2 et 3 enquêtent et répondent aux incidents." },
-    { t: "Le SIEM", d: "L'outil central du SOC : il rassemble les journaux de toutes les machines et repère ce qui est anormal." }
+  qs: [
+    { q: "Un analyste SOC de niveau 1 reçoit 300 alertes dans la journée. Quel est son rôle principal ?",
+      o: ["Les trier : écarter les fausses alertes et faire remonter les vraies", "Corriger lui-même tous les serveurs", "Écrire des logiciels", "Les ignorer jusqu'au lendemain"],
+      lesson: ["Le SOC (Security Operations Center) surveille les systèmes d'une organisation, souvent 24 heures sur 24. Les analystes de niveau 1 trient les alertes ; les niveaux 2 et 3 enquêtent en profondeur et répondent aux incidents.", "Analyste SOC est un des métiers les plus accessibles pour débuter en cybersécurité."],
+      ex: "Une alerte « connexion depuis un pays inhabituel » peut être une attaque… ou un employé en vacances : l'analyste vérifie." },
+    { q: "L'outil du SOC signale 500 échecs de connexion en 2 minutes sur un même compte, puis une connexion réussie. Que suggère ce schéma ?",
+      o: ["Une attaque par force brute qui a peut-être réussi", "Un utilisateur distrait", "Une panne réseau", "Rien d'anormal"],
+      lesson: ["La force brute consiste à essayer des mots de passe en masse. 500 échecs en 2 minutes, ce n'est pas un humain ; la réussite qui suit veut dire que l'attaquant a peut-être trouvé le bon.", "Ce genre de schéma est repéré par le SIEM, l'outil central du SOC : il rassemble les journaux de toutes les machines et repère les enchaînements suspects."],
+      ex: "Réaction typique : bloquer le compte, forcer un changement de mot de passe, et vérifier ce que l'attaquant a fait une fois connecté." },
+    { q: "En surveillance, qu'appelle-t-on un faux positif ?",
+      o: ["Une alerte déclenchée alors qu'il n'y a pas d'attaque", "Une attaque que personne n'a détectée", "Un virus sans danger", "Une sauvegarde ratée"],
+      lesson: ["Faux positif : l'alarme sonne sans raison. Faux négatif : une vraie attaque passe sans alerte, ce qui est bien plus dangereux.", "Trop de faux positifs épuisent les analystes, qui finissent par rater les vraies alertes. Une grosse partie du travail consiste à régler les règles de détection."],
+      ex: "Une sauvegarde nocturne qui copie beaucoup de fichiers peut ressembler à un vol de données : c'est un faux positif classique." }
   ],
   q: "À quoi sert un SIEM ?", a: "À centraliser et analyser les journaux de toutes les machines pour détecter les incidents.",
-  why: "Analyste SOC est un des métiers les plus accessibles pour débuter en cyber." },
-{ id: "f17", theme: "Les métiers",
-  items: [
-    { t: "Pentesteur", d: "Il teste la sécurité en attaquant, avec une autorisation écrite, puis rédige un rapport pour corriger." },
-    { t: "Analyste SOC", d: "Il surveille les alertes et réagit aux incidents." },
-    { t: "RSSI", d: "Le responsable de la sécurité des systèmes d'information : il définit la politique de sécurité d'une organisation." }
+  why: "Faux positif : fausse alerte. Faux négatif : attaque non détectée." },
+
+{ id: "f17", theme: "Les métiers de la cyber",
+  qs: [
+    { q: "À la fin de sa mission, que livre principalement un pentesteur ?",
+      o: ["Un rapport : les failles trouvées, leur gravité et comment les corriger", "Les mots de passe des employés", "Une simple facture", "Rien, tout se fait à l'oral"],
+      lesson: ["Le pentesteur (testeur d'intrusion) attaque un système avec une autorisation écrite, dans un périmètre défini. Son vrai produit, c'est le rapport.", "Un bon rapport explique chaque faille clairement, avec sa gravité et une correction concrète. Savoir écrire compte autant que savoir attaquer."],
+      ex: "Un rapport de pentest comporte souvent un résumé pour la direction et une partie technique pour les équipes." },
+    { q: "Qui définit la politique de sécurité de l'entreprise et la défend devant la direction ?",
+      o: ["Le RSSI", "L'analyste SOC de niveau 1", "Le pentesteur externe", "Le développeur"],
+      lesson: ["Le RSSI (responsable de la sécurité des systèmes d'information) définit les règles de sécurité, gère les risques et le budget, et rend compte à la direction.", "C'est un poste qu'on atteint après plusieurs années d'expérience, technique et en gestion."],
+      ex: "Le RSSI décide par exemple de rendre la double authentification obligatoire pour tous les employés." },
+    { q: "Après une attaque, qui analyse les disques et les journaux pour reconstituer ce qui s'est passé ?",
+      o: ["L'analyste forensic (investigation numérique)", "Le RSSI d'une autre entreprise", "La CNIL", "Le service commercial"],
+      lesson: ["L'investigation numérique (forensic) cherche les traces laissées par les attaquants : comment ils sont entrés, ce qu'ils ont fait, ce qu'ils ont emporté.", "Il faut préserver les preuves : on évite d'éteindre ou de réinstaller les machines avant l'analyse."],
+      ex: "Autres métiers : auditeur sécurité, ingénieur sécurité cloud, chercheur en vulnérabilités, analyste de la menace." }
   ],
   q: "Que veut dire RSSI ?", a: "Responsable de la sécurité des systèmes d'information.",
-  why: "Il existe aussi les auditeurs, les experts en analyse après incident (forensic) et les ingénieurs sécurité cloud." },
+  why: "Métiers accessibles pour débuter : analyste SOC, pentesteur junior, technicien sécurité." },
+
 { id: "f18", theme: "Ce que dit la loi",
-  items: [
-    { t: "Article 323-1 du Code pénal", d: "Issu de la loi Godfrain de 1988 : accéder ou rester frauduleusement dans un système informatique est un délit." },
-    { t: "Même « pour tester »", d: "Sans autorisation écrite, c'est illégal. D'où les plateformes d'entraînement comme TryHackMe ou Root-Me." },
-    { t: "Le RGPD", d: "Applicable depuis le 25 mai 2018, il protège les données personnelles. Une fuite risquée doit être signalée à la CNIL sous 72 heures." }
+  qs: [
+    { q: "En modifiant l'adresse d'une page du site de ton école, tu vois les notes des autres élèves. Tu continues pour « vérifier ». Est-ce légal ?",
+      o: ["Non : se maintenir sciemment dans un accès non autorisé est un délit", "Oui, tu n'as rien piraté", "Oui, si tu ne modifies rien", "Oui, car c'est ton école"],
+      lesson: ["L'article 323-1 du Code pénal, issu de la loi Godfrain de 1988, punit le fait « d'accéder ou de se maintenir » frauduleusement dans un système informatique. Même sans rien casser ni modifier.", "La bonne démarche : arrêter tout de suite, et signaler la faille au responsable, sans l'exploiter ni la diffuser."],
+      ex: "Cette faille s'appelle un contrôle d'accès défaillant : changer un numéro dans l'adresse donne accès aux données d'un autre. C'est le premier risque du classement OWASP." },
+    { q: "Dans quel cadre peux-tu attaquer légalement une machine ?",
+      o: ["Avec l'autorisation écrite de son propriétaire, ou sur une plateforme d'entraînement prévue pour ça", "Si c'est pour apprendre", "Si la machine est mal protégée", "Si personne ne s'en rend compte"],
+      lesson: ["L'intention ne compte pas : « c'était pour apprendre » n'est pas une excuse devant un juge. Il faut une autorisation, écrite pour un professionnel.", "C'est tout l'intérêt de TryHackMe, Root-Me ou de ton propre labo : des machines faites pour être attaquées."],
+      ex: "En entretien, montrer que tu connais ce cadre légal fait très bonne impression." },
+    { q: "Une entreprise découvre une fuite de données clients qui présente un risque pour eux. Sous quel délai doit-elle la notifier à la CNIL ?",
+      o: ["72 heures", "24 heures", "Un mois", "Il n'y a pas d'obligation"],
+      lesson: ["Le RGPD, applicable depuis le 25 mai 2018, oblige à notifier la CNIL dans les 72 heures après avoir pris connaissance d'une violation de données personnelles présentant un risque.", "Si le risque est élevé pour les personnes, il faut aussi les prévenir directement."],
+      ex: "Les amendes RGPD peuvent aller jusqu'à 4 % du chiffre d'affaires mondial d'une entreprise." }
   ],
   q: "Peut-on tester la sécurité d'un site sans autorisation ?", a: "Non : c'est un délit (article 323-1 du Code pénal). Il faut une autorisation écrite.",
-  why: "En entretien, montrer que tu connais ce cadre légal fait bonne impression." },
+  why: "Accéder OU se maintenir sans autorisation est puni, même sans rien modifier." },
+
 { id: "f19", theme: "Bug bounty et CTF",
-  items: [
-    { t: "Le bug bounty", d: "Une entreprise récompense ceux qui lui signalent des failles, dans un cadre défini. YesWeHack est une plateforme française." },
-    { t: "Le CTF", d: "Capture The Flag : une compétition où l'on résout des défis pour trouver des « flags », comme sur TryHackMe." },
-    { t: "Root-Me", d: "Une plateforme française gratuite de défis, très connue des écoles de cybersécurité." }
+  qs: [
+    { q: "Dans un programme de bug bounty, comment le chercheur est-il payé ?",
+      o: ["Pour chaque faille valide signalée dans le périmètre autorisé", "Au temps passé", "Seulement s'il vole des données", "Jamais, c'est bénévole"],
+      lesson: ["Une entreprise publie un programme qui dit ce qu'on a le droit de tester (le périmètre) et combien elle paie par faille selon sa gravité. Les chercheurs qui trouvent et signalent une faille valide sont récompensés.", "YesWeHack est une plateforme de bug bounty française ; HackerOne et Bugcrowd sont américaines."],
+      ex: "Tester en dehors du périmètre annoncé redevient illégal, même sur une entreprise qui a un programme." },
+    { q: "Dans un CTF, qu'est-ce qu'un « flag » ?",
+      o: ["Un texte caché qu'on trouve en résolvant le défi, et qui prouve qu'on a réussi", "Un drapeau national", "Un virus", "Le vrai mot de passe d'un administrateur"],
+      lesson: ["Un CTF (Capture The Flag) est une compétition de défis : web, cryptographie, réseau, analyse de fichiers… Chaque défi cache un flag, souvent une chaîne comme THM{...}, qu'on soumet pour gagner des points.", "Root-Me est une plateforme française gratuite de défis, très connue des écoles."],
+      ex: "Sur TryHackMe, les réponses aux questions des salles fonctionnent comme de petits flags." },
+    { q: "Tu trouves une faille sur un site qui n'a pas de programme de bug bounty. Quelle est la bonne démarche ?",
+      o: ["La signaler au propriétaire ou à l'ANSSI, sans l'exploiter", "La publier sur les réseaux sociaux", "La vendre", "L'exploiter pour prouver qu'elle existe"],
+      lesson: ["On parle de divulgation responsable : prévenir le propriétaire, lui laisser le temps de corriger, et ne pas exploiter la faille.", "En France, on peut aussi signaler une vulnérabilité à l'ANSSI, qui contacte l'organisation concernée en protégeant l'identité de la personne qui signale."],
+      ex: "Publier une faille avant sa correction met en danger les utilisateurs du site." }
   ],
   q: "Qu'est-ce qu'un CTF ?", a: "Une compétition de cybersécurité où l'on résout des défis pour trouver des flags.",
   why: "Participer à un CTF, même débutant, est une ligne qui compte dans un dossier." },
+
 { id: "f20", theme: "L'ingénierie sociale",
-  items: [
-    { t: "Le principe", d: "Manipuler une personne plutôt que la machine. L'humain est souvent le maillon le plus facile." },
-    { t: "La fraude au président", d: "Un faux dirigeant appelle ou écrit pour demander un virement urgent et confidentiel." },
-    { t: "Kevin Mitnick", d: "Hacker célèbre des années 1990, il obtenait beaucoup d'accès par téléphone, en se faisant passer pour un collègue." }
+  qs: [
+    { q: "Une comptable reçoit l'appel du « PDG » : un rachat secret est en cours, il faut virer 80 000 € aujourd'hui sans en parler à personne. Quels leviers utilise l'escroc ?",
+      o: ["L'urgence, l'autorité et le secret", "La gentillesse et l'humour", "La technique informatique", "Aucun levier particulier"],
+      lesson: ["C'est la fraude au président (ou au faux dirigeant). L'autorité pousse à obéir, l'urgence empêche de réfléchir, et le secret empêche de vérifier auprès des collègues.", "L'ingénierie sociale manipule la personne plutôt que la machine : l'humain est souvent le maillon le plus facile à attaquer."],
+      ex: "Les escrocs utilisent maintenant aussi des voix imitées par l'intelligence artificielle." },
+    { q: "Quel est le bon réflexe face à cette demande ?",
+      o: ["Rappeler la personne sur son numéro habituel, ou faire valider par quelqu'un d'autre, avant tout virement", "Obéir, c'est le PDG", "Répondre au mail pour confirmer", "Virer la moitié par prudence"],
+      lesson: ["On vérifie toujours par un autre canal que celui de la demande : si la demande arrive par mail, on appelle le numéro connu (pas celui donné dans le mail).", "Les entreprises mettent en place des procédures : double validation pour les gros virements, jamais de changement de coordonnées bancaires sur simple mail."],
+      ex: "Même chose chez toi : un « proche » qui te demande de l'argent par message d'un nouveau numéro, on l'appelle sur son numéro habituel." },
+    { q: "Quelqu'un en gilet orange suit un salarié pour franchir une porte à badge sans badger. Comment s'appelle cette technique ?",
+      o: ["Le tailgating (talonnage)", "Le phishing", "Le DDoS", "Le chiffrement"],
+      lesson: ["Le tailgating consiste à entrer derrière une personne autorisée. Un uniforme, un carton dans les bras ou un air pressé aident : par politesse, on tient la porte.", "La sécurité physique fait partie de la cybersécurité : un attaquant dans les locaux peut brancher un appareil sur le réseau."],
+      ex: "Le hacker Kevin Mitnick, célèbre dans les années 1990, obtenait beaucoup d'accès par téléphone en se faisant passer pour un collègue." }
   ],
   q: "Qu'est-ce que l'ingénierie sociale ?", a: "Manipuler des personnes pour obtenir des informations ou des accès.",
   why: "L'urgence et le secret sont les deux leviers classiques : ils empêchent de vérifier." },
+
 { id: "f21", theme: "Deux principes de défense",
-  items: [
-    { t: "Le moindre privilège", d: "Chaque compte ou programme n'a que les droits dont il a besoin, comme avec chmod sous Linux." },
-    { t: "La défense en profondeur", d: "Plusieurs couches de protection : si l'une cède, les autres tiennent encore." },
-    { t: "Au quotidien", d: "On n'utilise pas un compte administrateur pour naviguer ou lire ses mails." }
+  qs: [
+    { q: "Un stagiaire doit seulement lire un dossier partagé. Quels droits lui donner ?",
+      o: ["La lecture seule sur ce dossier", "Administrateur du serveur, pour être tranquille", "Lecture et écriture partout", "Les mêmes droits que son responsable"],
+      lesson: ["Le principe du moindre privilège : chaque compte, personne ou programme n'a que les droits dont il a besoin, et rien de plus.", "Si le compte du stagiaire est piraté, l'attaquant ne pourra que lire ce dossier. Avec des droits d'administrateur, il pourrait tout faire."],
+      ex: "C'est la même idée que chmod sous Linux : on donne r, w ou x seulement à ceux qui en ont besoin." },
+    { q: "Pourquoi éviter de naviguer sur Internet avec un compte administrateur ?",
+      o: ["Un logiciel malveillant lancé depuis ce compte aurait tous les droits sur la machine", "C'est plus lent", "Ça use la batterie", "C'est interdit par la loi"],
+      lesson: ["Un programme lancé par un utilisateur hérite de ses droits. Depuis un compte administrateur, un logiciel malveillant peut s'installer partout, désactiver l'antivirus et rester caché.", "On utilise donc un compte normal au quotidien, et les droits d'administrateur seulement quand c'est nécessaire."],
+      ex: "Sous Linux, c'est le rôle de sudo : on reste utilisateur normal, et on demande les droits root pour une commande précise." },
+    { q: "Une entreprise a un pare-feu, un antivirus, la double authentification et des sauvegardes hors ligne. Quel principe applique-t-elle ?",
+      o: ["La défense en profondeur", "Le moindre privilège", "La sécurité par l'obscurité", "Le zero trust uniquement"],
+      lesson: ["La défense en profondeur empile plusieurs couches de protection différentes. Si l'une cède, les autres tiennent encore.", "Aucune protection n'est parfaite : le pare-feu laisse passer un mail piégé, l'antivirus rate un nouveau virus, mais la double authentification bloque l'accès volé, et les sauvegardes sauvent les données."],
+      ex: "Comme un château fort : douves, murailles, tours, puis donjon." }
   ],
   q: "Que dit le principe du moindre privilège ?", a: "Donner à chaque utilisateur ou programme seulement les droits dont il a besoin.",
-  why: "Un attaquant qui vole un compte limité ne peut faire que ce que ce compte a le droit de faire." },
+  why: "Moindre privilège : limiter les dégâts d'un compte volé. Défense en profondeur : plusieurs couches." },
+
 { id: "f22", theme: "Les sauvegardes",
-  items: [
-    { t: "La règle 3-2-1", d: "3 copies de tes données, sur 2 supports différents, dont 1 hors site ou hors ligne." },
-    { t: "Contre les rançongiciels", d: "Une sauvegarde hors ligne est souvent ce qui permet à une entreprise de redémarrer sans payer." },
-    { t: "Tester la restauration", d: "Une sauvegarde qu'on n'a jamais essayé de restaurer n'est pas une vraie sauvegarde." }
+  qs: [
+    { q: "Toutes les sauvegardes d'une PME sont sur un disque branché en permanence au serveur. Un rançongiciel frappe. Que se passe-t-il probablement ?",
+      o: ["Le disque de sauvegarde est chiffré aussi : les sauvegardes sont perdues", "Les sauvegardes sont protégées automatiquement", "Le rançongiciel s'arrête au disque", "Rien de grave"],
+      lesson: ["Un rançongiciel chiffre tout ce qu'il peut atteindre, y compris les disques branchés et les partages réseau. Les attaquants cherchent même les sauvegardes en priorité.", "Une sauvegarde doit donc être, au moins en partie, déconnectée (hors ligne) ou impossible à modifier."],
+      ex: "Beaucoup d'entreprises n'ont pu redémarrer sans payer que grâce à une copie restée hors ligne." },
+    { q: "Selon la règle 3-2-1, combien de copies doivent se trouver hors site ?",
+      o: ["Au moins une", "Aucune", "Deux", "Toutes"],
+      lesson: ["La règle 3-2-1 : 3 copies de tes données, sur 2 supports différents, dont 1 hors site ou hors ligne.", "La copie hors site protège aussi contre un incendie, un vol ou une inondation dans les locaux."],
+      ex: "Pour toi : tes fichiers sur ton ordinateur, une copie sur un disque externe que tu débranches, et une copie dans un service en ligne." },
+    { q: "Pourquoi faut-il tester régulièrement la restauration des sauvegardes ?",
+      o: ["Une sauvegarde incomplète ou impossible à restaurer ne sert à rien le jour de la crise", "Pour occuper l'équipe", "Parce que la loi l'exige pour tous", "Pour accélérer le réseau"],
+      lesson: ["Une sauvegarde peut échouer en silence : fichiers manquants, support abîmé, procédure oubliée. On ne le découvre qu'au moment où on en a besoin.", "On teste donc régulièrement : restaurer quelques fichiers, et parfois un serveur entier, en mesurant le temps nécessaire."],
+      ex: "Un vieux dicton des administrateurs : une sauvegarde qu'on n'a jamais restaurée n'est pas une sauvegarde." }
   ],
   q: "Que dit la règle 3-2-1 ?", a: "3 copies, sur 2 supports différents, dont 1 hors site.",
   why: "Une sauvegarde toujours branchée peut être chiffrée en même temps que le reste." },
+
 { id: "f23", theme: "La faille zero-day",
-  items: [
-    { t: "Définition", d: "Une faille inconnue de l'éditeur, donc sans correctif : il a eu « zéro jour » pour réagir." },
-    { t: "Un marché", d: "Elles se vendent très cher et servent surtout à des attaques ciblées." },
-    { t: "Stuxnet", d: "Découvert en 2010, ce ver utilisait plusieurs zero-days pour saboter des centrifugeuses nucléaires iraniennes." }
+  qs: [
+    { q: "Pourquoi appelle-t-on une faille « zero-day » ?",
+      o: ["L'éditeur a eu zéro jour pour la corriger avant qu'elle soit exploitée", "Elle dure zéro jour", "Elle est sans danger", "Elle a été trouvée le 1er janvier"],
+      lesson: ["Une zero-day est une faille inconnue de l'éditeur, ou connue mais pas encore corrigée, et déjà exploitée. Il n'existe donc aucun correctif.", "Elles se vendent très cher et servent surtout à des attaques ciblées, par exemple d'espionnage."],
+      ex: "Quand l'éditeur publie enfin un correctif, la faille devient une faille connue : il faut alors mettre à jour au plus vite." },
+    { q: "Ton système est entièrement à jour. Es-tu protégé contre une zero-day ?",
+      o: ["Non : par définition, aucun correctif n'existe encore", "Oui, totalement", "Oui, si tu as un antivirus", "Oui, si ton mot de passe est long"],
+      lesson: ["Les mises à jour protègent contre les failles connues, pas contre les zero-days.", "Contre elles, on compte sur la défense en profondeur (limiter les droits, segmenter le réseau) et sur la détection des comportements anormaux."],
+      ex: "Même un téléphone à jour peut être piraté par une zero-day : c'est le principe des logiciels espions vendus aux États." },
+    { q: "Stuxnet, découvert en 2010, utilisait plusieurs zero-days. Que visait-il ?",
+      o: ["Des centrifugeuses nucléaires iraniennes", "Des banques européennes", "Des téléphones Android", "Des élections"],
+      lesson: ["Stuxnet est un ver très sophistiqué qui sabotait des centrifugeuses d'enrichissement d'uranium en Iran, en les faisant tourner à de mauvaises vitesses tout en affichant des valeurs normales.", "C'est souvent présenté comme la première cyberarme connue capable de causer des dégâts physiques."],
+      ex: "Les installations n'étaient pas connectées à Internet : le ver serait entré par des clés USB." }
   ],
   q: "Qu'est-ce qu'une zero-day ?", a: "Une vulnérabilité inconnue de l'éditeur, pour laquelle aucun correctif n'existe encore.",
   why: "Contre une zero-day, la mise à jour ne suffit pas : c'est la défense en profondeur qui protège." },
+
 { id: "f24", theme: "Les botnets : Mirai",
-  items: [
-    { t: "Un botnet", d: "Un réseau de machines infectées, contrôlées à distance par un attaquant." },
-    { t: "Mirai, 2016", d: "Il infectait des objets connectés (caméras, box) en essayant leurs mots de passe par défaut." },
-    { t: "Octobre 2016", d: "Il a rendu inaccessibles de grands sites en attaquant Dyn, un fournisseur de DNS." }
+  qs: [
+    { q: "En 2016, comment le botnet Mirai prenait-il le contrôle des caméras et des box connectées ?",
+      o: ["En essayant leurs identifiants par défaut (admin/admin…)", "Avec une zero-day très sophistiquée", "Par phishing", "Par Bluetooth"],
+      lesson: ["Mirai parcourait Internet et essayait une courte liste d'identifiants par défaut, laissés par les fabricants et jamais changés par les utilisateurs. Ça suffisait pour des centaines de milliers d'appareils.", "C'est une des mesures les plus simples et les plus utiles : changer le mot de passe par défaut de tout appareil connecté."],
+      ex: "Depuis, des lois imposent de plus en plus aux fabricants un mot de passe unique par appareil." },
+    { q: "Qu'est-ce qu'un botnet ?",
+      o: ["Un réseau de machines infectées, contrôlées à distance par un attaquant", "Un robot qui discute", "Un antivirus en ligne", "Un réseau Wi-Fi public"],
+      lesson: ["Chaque machine infectée (un « bot » ou « zombie ») obéit aux ordres d'un serveur de commande. Leur propriétaire ne remarque souvent rien.", "Un botnet sert à envoyer du spam, à casser des mots de passe ou à lancer des attaques par déni de service."],
+      ex: "Ta caméra ou ta box peuvent faire partie d'un botnet sans que tu le saches." },
+    { q: "En octobre 2016, Mirai a rendu inaccessibles de grands sites en attaquant l'entreprise Dyn. Quel service fournissait Dyn ?",
+      o: ["Le DNS", "L'électricité", "Le stockage de fichiers", "Le paiement en ligne"],
+      lesson: ["Le DNS traduit les noms de sites en adresses IP. En saturant un grand fournisseur de DNS, Mirai a empêché des millions de personnes de trouver l'adresse de sites comme Twitter ou Netflix, qui fonctionnaient pourtant.", "Attaquer un service dont dépendent beaucoup d'autres est très efficace : c'est un point de défaillance unique."],
+      ex: "C'est le lien avec ta leçon sur les couches réseau : sans DNS, pas de nom, donc pas de site." }
   ],
   q: "Comment Mirai infectait-il les objets connectés ?", a: "En essayant leurs mots de passe par défaut.",
   why: "Changer le mot de passe par défaut d'un appareil est une des mesures les plus simples et les plus utiles." },
+
 { id: "f25", theme: "Le déni de service (DDoS)",
-  items: [
-    { t: "Le principe", d: "Inonder un service de requêtes depuis des milliers de machines pour le rendre inaccessible." },
-    { t: "Le pilier visé", d: "La disponibilité, le D de la triade CIA." },
-    { t: "Les protections", d: "Des services spécialisés absorbent et filtrent le trafic avant qu'il atteigne le serveur." }
+  qs: [
+    { q: "Un site de billetterie reçoit soudain des millions de requêtes venues de milliers d'adresses IP différentes, et tombe. De quelle attaque s'agit-il ?",
+      o: ["Un déni de service distribué (DDoS)", "Un phishing", "Une injection SQL", "Une fuite de données"],
+      lesson: ["Un DDoS inonde un service de requêtes depuis des milliers de machines, souvent un botnet, pour l'empêcher de répondre aux vrais utilisateurs.", "Il vise la disponibilité, le D de la triade CIA."],
+      ex: "Il existe des services qui louent des DDoS pour quelques euros : la police les ferme régulièrement." },
+    { q: "Pourquoi bloquer une seule adresse IP ne suffit-il pas contre un DDoS ?",
+      o: ["Le trafic vient de milliers de machines différentes", "Bloquer une IP est interdit", "Les adresses IP changent de couleur", "Ça suffit toujours"],
+      lesson: ["Le D de DDoS veut dire « distribué » : l'attaque vient de partout à la fois. Bloquer une adresse, c'est fermer une porte quand des milliers d'autres sont ouvertes.", "On se protège avec des services spécialisés qui absorbent et filtrent l'énorme volume avant qu'il atteigne le serveur."],
+      ex: "Un DoS simple vient d'une seule machine, et se bloque facilement. Un DDoS, beaucoup moins." },
+    { q: "Un DDoS vole-t-il des données ?",
+      o: ["Non : il bloque le service, il ne vole rien", "Oui, toujours", "Seulement les mots de passe"],
+      lesson: ["Un DDoS empêche le service de fonctionner, il n'entre pas dans le système. Mais il peut coûter très cher : ventes perdues, image abîmée.", "Parfois, il sert de diversion : pendant que l'équipe se bat contre le DDoS, une autre attaque, plus discrète, a lieu ailleurs."],
+      ex: "Des groupes militants lancent des DDoS sur des sites publics pour protester : les sites tombent quelques heures, sans fuite de données." }
   ],
   q: "Quel pilier de la sécurité un DDoS attaque-t-il ?", a: "La disponibilité.",
   why: "Un DDoS ne vole rien : il empêche le service de fonctionner." },
+
 { id: "f26", theme: "L'OWASP Top 10",
-  items: [
-    { t: "L'OWASP", d: "Une fondation qui publie le Top 10 des risques les plus critiques des applications web." },
-    { t: "Le numéro 1", d: "Dans les dernières éditions, c'est le contrôle d'accès défaillant : un utilisateur peut voir ou modifier ce qui ne lui appartient pas." },
-    { t: "Les injections", d: "L'injection SQL et le XSS en font aussi partie : du texte saisi par l'utilisateur est exécuté comme du code." }
+  qs: [
+    { q: "Ta facture est à l'adresse /facture?id=1052. Tu remplaces par 1053 et tu vois la facture d'un autre client. Dans quelle catégorie de l'OWASP entre cette faille ?",
+      o: ["Le contrôle d'accès défaillant", "L'injection", "Les défaillances cryptographiques", "La journalisation insuffisante"],
+      lesson: ["Le serveur vérifie que tu es connecté, mais pas que la facture t'appartient. C'est un contrôle d'accès défaillant, la catégorie numéro 1 des dernières éditions du Top 10 de l'OWASP.", "Ce type précis, où l'on change un identifiant dans une requête, s'appelle aussi IDOR. La parade : à chaque requête, le serveur vérifie que la ressource appartient bien à l'utilisateur."],
+      ex: "Avec ton BTS SLAM, tu as codé des pages de ce genre : c'est un vrai pont entre le développement et la cyber." },
+    { q: "Un champ de commentaire affiche tel quel le texte <script>…<\/script> tapé par un visiteur, qui s'exécute ensuite chez tous les lecteurs. Comment s'appelle cette faille ?",
+      o: ["Le XSS (cross-site scripting)", "Le DDoS", "La force brute", "Le phishing"],
+      lesson: ["Le XSS permet à un attaquant d'injecter du code JavaScript qui s'exécute dans le navigateur des autres visiteurs : vol de session, faux formulaires, redirections.", "La parade : échapper tout ce qui vient des utilisateurs avant de l'afficher, pour que < et > s'affichent comme du texte au lieu d'être interprétés."],
+      ex: "Le XSS fait partie de la famille des injections, avec l'injection SQL : du texte saisi est exécuté comme du code." },
+    { q: "Que publie l'OWASP avec son « Top 10 » ?",
+      o: ["Les dix risques les plus critiques pour les applications web", "Les dix meilleurs hackers", "Les dix meilleurs antivirus", "Les dix pays les plus attaqués"],
+      lesson: ["L'OWASP (Open Worldwide Application Security Project) est une fondation qui publie des ressources gratuites sur la sécurité des applications. Son Top 10 est la référence mondiale.", "Il est mis à jour régulièrement selon les failles réellement observées."],
+      ex: "En entretien, citer l'OWASP Top 10 et donner un exemple vécu en développement montre que tu fais le lien entre tes deux mondes." }
   ],
   q: "Que publie l'OWASP ?", a: "Le Top 10 des risques les plus critiques pour les applications web.",
-  why: "Avec ton BTS SLAM, tu as déjà codé des applications web : c'est un pont naturel vers la cyber." },
+  why: "Numéro 1 des dernières éditions : le contrôle d'accès défaillant." },
+
 { id: "f27", theme: "L'injection SQL",
-  items: [
-    { t: "Le problème", d: "Un site colle directement ce que tape l'utilisateur dans une requête SQL." },
-    { t: "L'attaque", d: "En tapant du SQL dans un champ, comme ' OR '1'='1, on peut modifier la requête et contourner une connexion." },
-    { t: "La parade", d: "Les requêtes préparées (paramétrées) : la saisie est traitée comme une valeur, jamais comme du code." }
+  qs: [
+    { q: "Le code construit la requête : SELECT * FROM users WHERE nom = '\" + saisie + \"'. Un visiteur tape : ' OR '1'='1. Que devient la condition ?",
+      o: ["WHERE nom = '' OR '1'='1' : toujours vraie, toutes les lignes sortent", "Une simple erreur sans conséquence", "Rien ne change", "Seul l'utilisateur nommé 1 sort"],
+      lesson: ["L'apostrophe tapée par le visiteur ferme le texte prévu par le développeur, et la suite devient du SQL. Comme '1'='1' est toujours vrai, la condition est vraie pour toutes les lignes.", "Sur un formulaire de connexion, ça peut permettre d'entrer sans mot de passe."],
+      ex: "C'est ta leçon SQL vue du côté de l'attaquant : WHERE filtre les lignes, et l'attaquant a réécrit le filtre." },
+    { q: "Quelle est la vraie parade contre l'injection SQL ?",
+      o: ["Les requêtes préparées (paramétrées)", "Interdire les apostrophes en JavaScript dans le navigateur", "Cacher le formulaire", "Un mot de passe plus long pour la base"],
+      lesson: ["Avec une requête préparée, la saisie est envoyée séparément, comme une simple valeur : elle ne peut jamais devenir du code SQL.", "Un contrôle en JavaScript dans le navigateur ne protège pas : l'attaquant peut envoyer sa requête directement au serveur, sans passer par la page."],
+      ex: "En Python : cur.execute(\"SELECT * FROM users WHERE nom = ?\", (saisie,)) au lieu de coller la saisie dans le texte de la requête." },
+    { q: "Qu'un attaquant peut-il obtenir avec une injection SQL réussie ?",
+      o: ["Potentiellement toute la base : comptes, empreintes de mots de passe, données clients", "Seulement la page d'accueil", "Rien d'important", "Uniquement les images du site"],
+      lesson: ["Une fois qu'il peut écrire du SQL, l'attaquant peut souvent lire d'autres tables que celle prévue, parfois modifier ou supprimer des données.", "Beaucoup de grandes fuites de données sont venues d'injections SQL."],
+      ex: "D'où l'importance du moindre privilège côté base : le compte utilisé par le site ne devrait pouvoir lire que ce dont il a besoin." }
   ],
   q: "Comment se protéger de l'injection SQL ?", a: "Avec des requêtes préparées (paramétrées), sans coller directement la saisie dans la requête.",
-  why: "C'est le lien direct entre ta leçon SQL et la sécurité web." },
+  why: "Un contrôle dans le navigateur ne protège pas : l'attaquant peut appeler le serveur directement." },
+
 { id: "f28", theme: "Les outils classiques",
-  items: [
-    { t: "Nmap", d: "Un scanner qui découvre les machines d'un réseau et leurs ports ouverts." },
-    { t: "Wireshark", d: "Il capture le trafic réseau et l'affiche paquet par paquet, couche par couche." },
-    { t: "Burp Suite et Kali", d: "Burp intercepte et modifie les requêtes web ; Kali Linux est une distribution qui regroupe tous ces outils." }
+  qs: [
+    { q: "Dans ton labo TryHackMe, tu veux savoir quels ports sont ouverts sur une machine cible. Quel outil utilises-tu ?",
+      o: ["Nmap", "Wireshark", "Burp Suite", "Excel"],
+      lesson: ["Nmap est un scanner réseau : il découvre les machines d'un réseau, leurs ports ouverts et souvent les services et versions qui tournent derrière.", "C'est généralement la première étape d'un test : la reconnaissance."],
+      ex: "nmap -sV 10.10.10.5 liste les ports ouverts de la machine et tente de reconnaître les services." },
+    { q: "Tu veux voir, paquet par paquet et couche par couche, ce qui passe sur ton réseau. Quel outil ?",
+      o: ["Wireshark", "Nmap", "Burp Suite", "Un antivirus"],
+      lesson: ["Wireshark capture le trafic réseau et décode chaque paquet selon les couches : Ethernet, IP, TCP, puis HTTP ou DNS.", "C'est l'outil idéal pour comprendre concrètement le modèle en couches de ta leçon réseau."],
+      ex: "Le filtre dns dans Wireshark n'affiche que les requêtes DNS : tu vois ton ordinateur demander l'adresse de chaque site." },
+    { q: "Tu veux intercepter et modifier une requête envoyée par ton navigateur à un site de test. Quel outil ?",
+      o: ["Burp Suite", "Nmap", "Wireshark", "Un pare-feu"],
+      lesson: ["Burp Suite se place entre ton navigateur et le site, comme un intermédiaire. Tu vois chaque requête et tu peux la modifier avant de l'envoyer.", "C'est l'outil de base pour tester les applications web : changer un identifiant, un prix, un paramètre caché. Kali Linux est une distribution qui regroupe tous ces outils."],
+      ex: "Ces outils ne s'utilisent que sur des cibles autorisées : ton labo, TryHackMe, ou un contrat de test." }
   ],
   q: "À quoi sert Nmap ?", a: "À scanner un réseau pour découvrir les machines et leurs ports ouverts.",
-  why: "Tu croiseras ces trois outils sur TryHackMe. Ne les utilise que sur des cibles autorisées." },
+  why: "Nmap : les ports. Wireshark : les paquets. Burp : les requêtes web." },
+
 { id: "f29", theme: "Le ver Morris, 1988",
-  items: [
-    { t: "Un des premiers vers", d: "En novembre 1988, un étudiant, Robert Tappan Morris, lance un programme qui se copie de machine en machine." },
-    { t: "L'effet", d: "Une part importante des ordinateurs alors connectés à Internet est ralentie ou bloquée." },
-    { t: "La conséquence", d: "Création du premier CERT, une équipe dédiée à la réponse aux incidents." }
+  qs: [
+    { q: "En novembre 1988, le ver Morris…",
+      o: ["A ralenti ou bloqué une part importante des ordinateurs alors connectés à Internet", "A volé des millions de cartes bancaires", "A piraté un satellite", "A effacé le Web"],
+      lesson: ["Le ver Morris est l'un des premiers vers à s'être répandu sur Internet, qui ne reliait alors que quelques dizaines de milliers d'ordinateurs, surtout dans les universités.", "Une erreur dans son code le faisait se recopier plusieurs fois sur la même machine, jusqu'à la saturer."],
+      ex: "Le Web n'existait pas encore : il sera inventé en 1989." },
+    { q: "Qui était Robert Tappan Morris, l'auteur du ver ?",
+      o: ["Un étudiant", "Un espion soviétique", "Un employé de Microsoft", "Un policier"],
+      lesson: ["Robert Tappan Morris était étudiant à l'université Cornell. Il a été le premier condamné en vertu de la loi américaine contre la fraude informatique de 1986.", "Il est ensuite devenu professeur au MIT et a cofondé des entreprises du Web."],
+      ex: "Son ver n'avait pas pour but de détruire, mais son erreur de programmation a causé d'énormes dégâts." },
+    { q: "Quelle structure a été créée juste après le ver Morris ?",
+      o: ["Le premier CERT, une équipe de réponse aux incidents", "Google", "La CNIL", "L'ANSSI"],
+      lesson: ["Le CERT Coordination Center a été créé fin 1988 à l'université Carnegie Mellon, pour coordonner la réponse aux incidents de sécurité.", "Le modèle s'est répandu partout : chaque pays et beaucoup d'entreprises ont leur CERT ou CSIRT."],
+      ex: "Le CERT-FR de l'ANSSI descend directement de cette idée." }
   ],
   q: "Quelle structure est née après le ver Morris ?", a: "Le premier CERT, une équipe de réponse aux incidents.",
   why: "Le CERT-FR de l'ANSSI descend de cette idée." },
+
 { id: "f30", theme: "Comment se déroule une attaque",
-  items: [
-    { t: "Des étapes", d: "Reconnaissance, accès initial, installation durable (persistance), élévation de privilèges, déplacement dans le réseau, vol de données." },
-    { t: "MITRE ATT&CK", d: "Une base publique qui recense les tactiques et techniques réellement utilisées par les attaquants." },
-    { t: "Pour la défense", d: "Les équipes s'en servent pour vérifier, étape par étape, ce qu'elles savent détecter." }
+  qs: [
+    { q: "Un attaquant a volé le compte d'un employé. Il passe ensuite d'ordinateur en ordinateur pour atteindre le serveur de fichiers. Comment s'appelle cette étape ?",
+      o: ["Le mouvement latéral", "La reconnaissance", "L'exfiltration", "La persistance"],
+      lesson: ["Une attaque suit des étapes : reconnaissance, accès initial, exécution, persistance, élévation de privilèges, mouvement latéral, puis action sur l'objectif (vol de données, chiffrement).", "Le mouvement latéral, c'est se déplacer dans le réseau depuis la première machine compromise vers des cibles plus intéressantes."],
+      ex: "Segmenter le réseau en zones séparées freine le mouvement latéral." },
+    { q: "Il crée une tâche planifiée qui relance son programme à chaque redémarrage de la machine. Comment s'appelle cette étape ?",
+      o: ["La persistance", "Le mouvement latéral", "La reconnaissance", "L'accès initial"],
+      lesson: ["La persistance permet à l'attaquant de garder son accès même si la machine redémarre ou si le mot de passe volé est changé.", "Tâches planifiées, services, comptes cachés : les défenseurs cherchent ces traces quand ils nettoient un système."],
+      ex: "Sous Linux, la persistance passe souvent par cron, l'équivalent des tâches planifiées." },
+    { q: "À quoi sert la base MITRE ATT&CK pour une équipe de défense ?",
+      o: ["À vérifier, technique par technique, ce qu'elle sait détecter", "À acheter des outils", "À lancer des attaques", "À former les commerciaux"],
+      lesson: ["MITRE ATT&CK est une base publique qui recense les tactiques et techniques réellement utilisées par les attaquants, avec des exemples de groupes connus.", "Les équipes de défense s'en servent comme d'une carte : pour chaque technique, savons-nous la détecter ? Plus on détecte tôt dans la chaîne, moins l'attaque fait de dégâts."],
+      ex: "La persistance par tâche planifiée y a sa propre fiche, avec les moyens de la détecter." }
   ],
   q: "Qu'est-ce que MITRE ATT&CK ?", a: "Une base publique des tactiques et techniques utilisées par les attaquants.",
   why: "Plus on détecte tôt dans la chaîne, moins l'attaque fait de dégâts." }
@@ -2532,9 +2837,9 @@ function viewToday() {
   const fToday = d.flash ? FLASH.find(f => f.id === d.flash) : fl;
   if (fToday) {
     stepsHtml += step(!!d.flash, false,
-      `<span>${chip("cyber")}</span><b>Flash cyber : ${esc(fToday.theme)}</b><span class="muted">${d.flash ? "Lu · la question revient dans tes révisions" : "3 notions · ≈ 2 min"}</span>`,
-      d.flash ? "" : `<a class="btn small" href="#flash">Lire</a>`);
-    minutes += 2;
+      `<span>${chip("cyber")}</span><b>Flash cyber : ${esc(fToday.theme)}</b><span class="muted">${d.flash ? "Fait · sa carte revient dans tes révisions" : `${fToday.qs.length} questions, puis les explications · ≈ 5 min`}</span>`,
+      d.flash ? "" : `<a class="btn small" href="#flash">Commencer</a>`);
+    minutes += 5;
   }
   /* 3. TryHackMe les jours prévus, sinon la leçon */
   const thmStep = opt => step(th.doneToday, opt,
@@ -2567,7 +2872,7 @@ function viewToday() {
     <h2 id="more-h">En forme ? Fais-en plus</h2>
     <div class="more">
       ${nl ? `<button type="button" data-go="lecon-${nl.id}"><b>${th.main ? "Leçon (bonus)" : "Leçon suivante"}</b><span>${esc(nl.title)} · ${nl.min} min</span></button>` : ""}
-      ${moreFlash ? `<button type="button" data-go="flash"><b>Encore un flash cyber</b><span>${esc(fl.theme)} · 2 min</span></button>` : ""}
+      ${moreFlash ? `<button type="button" data-go="flash"><b>Encore un flash cyber</b><span>${esc(fl.theme)} · 5 min</span></button>` : ""}
       <button type="button" data-go="pratique" ${practicePool ? "" : "disabled"}><b>Plus de pratique</b><span>${practicePool ? "Un exercice de code au hasard parmi tes leçons" : "Disponible après ta première leçon"}</span></button>
       <button type="button" data-go="revisions"><b>Réviser plus</b><span>Des cartes en avance sur le programme</span></button>
       ${proj && !isSunday ? `<button type="button" data-go="projet-${proj.id}"><b>Projet</b><span>${esc(proj.title)} · ${proj.min} min</span></button>` : ""}
@@ -2618,36 +2923,70 @@ function viewToday() {
   $$("[data-go]", main).forEach(b => b.addEventListener("click", () => go(b.dataset.go)));
 }
 
-/* ================= flash cyber ================= */
+/* ================= flash cyber : questions d'abord, leçon ensuite ================= */
 let FL = null;
+function shuffled(n) { const a = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function viewFlash() {
   const t = today(), d = peekDay(t);
   if (!FL) {
-    const f = nextFlash() || (d.flash && FLASH.find(x => x.id === d.flash));
-    FL = f ? { id: f.id, shown: false, done: !!S.cyber.flashes[f.id] } : null;
+    const f = nextFlash();
+    FL = f ? { id: f.id, i: 0, picks: [], open: false, order: f.qs.map(x => shuffled(x.o.length)), fin: false } : null;
   }
-  if (!FL) { main.innerHTML = `<a class="back" href="#aujourdhui">${ICON.left} Aujourd'hui</a><div class="empty"><h1>Tous les flashs sont lus</h1><p>Claude en ajoutera au prochain point. Tu peux les relire dans les Fiches.</p></div>`; return; }
-  const f = FLASH.find(x => x.id === FL.id), idx = FLASH.indexOf(f) + 1, nxt = nextFlash();
-  main.innerHTML = `<a class="back" href="#aujourdhui">${ICON.left} Aujourd'hui</a>
-    <div class="row" style="justify-content:space-between"><div><p class="label">Flash cyber · ${idx} / ${FLASH.length}</p><h1>${esc(f.theme)}</h1></div>${chip("cyber")}</div>
-    <ul class="facts s-cyber">${f.items.map(it => `<li><b>${esc(it.t)}</b><span>${esc(it.d)}</span></li>`).join("")}</ul>
-    <div class="flash s-cyber">
-      <p class="label">Teste-toi</p>
-      <p class="front">${esc(f.q)}</p>
-      ${FL.shown ? `<div class="backside">${esc(f.a)}</div><div class="explain"><p>${esc(f.why)}</p></div>
-        ${FL.done ? `<p class="small muted">${d.flash === f.id ? "Flash du jour lu. Sa question revient demain dans tes révisions." : "Flash lu. Sa question revient demain dans tes révisions."}</p>
-          <div class="row"><a class="btn" href="#aujourdhui">Retour à la mission</a>${nxt ? `<button type="button" class="btn ghost" id="fl-next">Encore un flash</button>` : ""}</div>`
-        : `<div><button type="button" class="btn" id="fl-ok">C'est noté</button></div>`}`
-      : `<p class="small muted">Réponds dans ta tête, puis vérifie.</p><div><button type="button" class="btn" id="fl-show">Voir la réponse</button></div>`}
+  if (!FL) { main.innerHTML = `<a class="back" href="#aujourdhui">${ICON.left} Aujourd'hui</a><div class="empty"><h1>Tous les flashs sont faits</h1><p>Claude en ajoutera au prochain point. Tu peux relire leurs leçons dans les Fiches.</p></div>`; return; }
+  const f = FLASH.find(x => x.id === FL.id), idx = FLASH.indexOf(f) + 1, nQ = f.qs.length;
+  const head = `<a class="back" href="#aujourdhui">${ICON.left} Aujourd'hui</a>
+    <div class="row" style="justify-content:space-between"><div><p class="label">Flash cyber · ${idx} / ${FLASH.length}</p><h1>${esc(f.theme)}</h1></div>${chip("cyber")}</div>`;
+
+  if (FL.fin) {
+    const ok = FL.picks.filter(p => p === 0).length, nxt = nextFlash();
+    main.innerHTML = head + `<div class="card result s-cyber"><p class="label">Flash terminé</p><span class="score">${ok}/${nQ}</span>
+      <p>${ok === nQ ? "Sans faute." : ok ? "Bien. Relis les leçons des questions ratées dans les Fiches si besoin." : "C'était nouveau pour toi : c'est exactement à ça que servent les flashs."}</p>
+      <p class="small muted">La carte de ce flash revient demain dans tes révisions.</p>
+      <div class="row" style="justify-content:center"><a class="btn" href="#aujourdhui">Retour à la mission</a>${nxt ? `<button type="button" class="btn ghost" id="fl-next">Encore un flash</button>` : ""}</div></div>
+      <ul class="recap">${f.qs.map((x, k) => `<li class="${FL.picks[k] === 0 ? "ok" : "ko"}"><span>${FL.picks[k] === 0 ? ICON.check : ICON.cross}</span><span><b>${esc(x.q)}</b><br>${esc(x.o[0])}</span></li>`).join("")}</ul>`;
+    const nx = $("#fl-next"); if (nx) nx.addEventListener("click", () => { FL = null; viewFlash(); window.scrollTo(0, 0); });
+    return;
+  }
+
+  const k = FL.i, x = f.qs[k], answered = FL.picks[k] !== undefined, pick = FL.picks[k];
+  const prog = f.qs.map((_, j) => `<i class="${FL.picks[j] === 0 ? "ok" : FL.picks[j] !== undefined ? "ko" : j === k ? "cur" : ""}"></i>`).join("");
+  const opts = FL.order[k].map(o => {
+    let cls = "opt";
+    if (answered) { if (o === 0) cls += " ok"; else if (o === pick) cls += " ko"; }
+    return `<button type="button" class="${cls}" data-o="${o}" ${answered ? "disabled" : ""}>${esc(x.o[o])}</button>`;
+  }).join("");
+  const verdict = !answered ? "" : pick === 0 ? `<div class="fb ok"><b>Correct.</b><span>Bonne réponse : ${esc(x.o[0])}</span></div>`
+    : pick === -1 ? `<div class="fb ko"><b>Voici la réponse.</b><span>${esc(x.o[0])}</span></div>`
+    : `<div class="fb ko"><b>Pas tout à fait.</b><span>Bonne réponse : ${esc(x.o[0])}</span></div>`;
+  const showLesson = answered && (pick !== 0 || FL.open);
+  const lesson = !answered ? "" : showLesson
+    ? `<div class="minicourse s-cyber"><p class="label">La leçon</p>${x.lesson.map(p => `<p>${esc(p)}</p>`).join("")}<p class="label">Exemple</p><p>${esc(x.ex)}</p></div>`
+    : `<div><button type="button" class="btn ghost small" id="fl-open">Voir la leçon</button></div>`;
+  main.innerHTML = head + `<div class="exbox s-cyber">
+      <div class="prog" aria-label="Question ${k + 1} sur ${nQ}">${prog}</div>
+      <p class="label">Question ${k + 1} sur ${nQ} · réfléchis avant de répondre</p>
+      <p class="q">${esc(x.q)}</p>
+      <div class="opts">${opts}</div>
+      ${answered ? "" : `<div><button type="button" class="btn ghost small" id="fl-idk">Je ne sais pas</button></div>`}
+      ${verdict}${lesson}
+      ${answered ? `<div><button type="button" class="btn" id="fl-go">${k + 1 < nQ ? "Question suivante" : "Terminer le flash"}</button></div>` : ""}
     </div>`;
-  const sh = $("#fl-show"); if (sh) sh.addEventListener("click", () => { FL.shown = true; viewFlash(); });
-  const ok = $("#fl-ok"); if (ok) ok.addEventListener("click", () => {
-    S.cyber.flashes[f.id] = t;
-    const dd = day(); if (!dd.flash) dd.flash = f.id;
-    if (!S.cards["cy:" + f.id]) S.cards["cy:" + f.id] = { box: 0, due: addDays(t, 1) };
-    FL.done = true; addXP(5); viewFlash();
-  });
-  const nx = $("#fl-next"); if (nx) nx.addEventListener("click", () => { FL = null; viewFlash(); window.scrollTo(0, 0); });
+  const answer = o => { FL.picks[k] = o; FL.open = false; viewFlash(); };
+  $$(".opt", main).forEach(b => b.addEventListener("click", () => answer(+b.dataset.o)));
+  const idk = $("#fl-idk"); if (idk) idk.addEventListener("click", () => answer(-1));
+  const op = $("#fl-open"); if (op) op.addEventListener("click", () => { FL.open = true; viewFlash(); });
+  const gb = $("#fl-go");
+  if (gb) {
+    gb.focus({ preventScroll: true });
+    gb.addEventListener("click", () => {
+      if (k + 1 < nQ) { FL.i++; FL.open = false; viewFlash(); window.scrollTo(0, 0); return; }
+      const ok = FL.picks.filter(p => p === 0).length;
+      S.cyber.flashes[f.id] = t;
+      const dd = day(); if (!dd.flash) dd.flash = f.id;
+      if (!S.cards["cy:" + f.id]) S.cards["cy:" + f.id] = { box: 0, due: addDays(t, 1) };
+      FL.fin = true; addXP(5 + ok * 2); viewFlash(); window.scrollTo(0, 0);
+    });
+  }
 }
 
 /* ================= cyber : TryHackMe et journal ================= */
@@ -2788,7 +3127,7 @@ function explainFor(id) {
   const E = (CH.explain || {})[id];
   if (E) return E;
   const c = CARD[id], f = c && c.flash && FLASH.find(x => x.id === c.flash);
-  return f ? { exp: f.why, ex: [], more: f.items.map(i => `<strong>${esc(i.t)}</strong> : ${esc(i.d)}`) } : null;
+  return f ? { exp: f.why, ex: [], more: f.qs.map(x => `<strong>${esc(x.q)}</strong><br>${esc(x.o[0])}. ${esc(x.lesson[0])}`) } : null;
 }
 function nextCard() {
   RV.i++; RV.shown = false; RV.graded = null; RV.more = false;
@@ -3113,7 +3452,7 @@ function viewNotes() {
         const fr = FLASH.filter(f => S.cyber.flashes[f.id]);
         if (!fr.length) return "";
         return `<details class="fold s-cyber"><summary><span>${chip("cyber")} Culture cyber</span>${ICON.chev}</summary><div class="fold-body">
-          ${fr.map(f => `<div class="stack" style="gap:8px"><h3>${esc(f.theme)}</h3><div class="qa">${f.items.map(i => `<div><b>${esc(i.t)}</b><span>${esc(i.d)}</span></div>`).join("")}</div></div>`).join("")}
+          ${fr.map(f => `<div class="stack" style="gap:8px"><h3>${esc(f.theme)}</h3><div class="qa">${f.qs.map(x => `<div><b>${esc(x.q)}</b><span>${esc(x.o[0])}</span><p class="small">${esc(x.lesson.join(" "))}</p></div>`).join("")}</div></div>`).join("")}
         </div></details>`;
       }
       const seed = CH.seedCards.filter(c => c.s === s.id);

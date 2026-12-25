@@ -309,9 +309,9 @@ function viewToday() {
   const fToday = d.flash ? FLASH.find(f => f.id === d.flash) : fl;
   if (fToday) {
     stepsHtml += step(!!d.flash, false,
-      `<span>${chip("cyber")}</span><b>Flash cyber : ${esc(fToday.theme)}</b><span class="muted">${d.flash ? "Lu · la question revient dans tes révisions" : "3 notions · ≈ 2 min"}</span>`,
-      d.flash ? "" : `<a class="btn small" href="#flash">Lire</a>`);
-    minutes += 2;
+      `<span>${chip("cyber")}</span><b>Flash cyber : ${esc(fToday.theme)}</b><span class="muted">${d.flash ? "Fait · sa carte revient dans tes révisions" : `${fToday.qs.length} questions, puis les explications · ≈ 5 min`}</span>`,
+      d.flash ? "" : `<a class="btn small" href="#flash">Commencer</a>`);
+    minutes += 5;
   }
   /* 3. TryHackMe les jours prévus, sinon la leçon */
   const thmStep = opt => step(th.doneToday, opt,
@@ -344,7 +344,7 @@ function viewToday() {
     <h2 id="more-h">En forme ? Fais-en plus</h2>
     <div class="more">
       ${nl ? `<button type="button" data-go="lecon-${nl.id}"><b>${th.main ? "Leçon (bonus)" : "Leçon suivante"}</b><span>${esc(nl.title)} · ${nl.min} min</span></button>` : ""}
-      ${moreFlash ? `<button type="button" data-go="flash"><b>Encore un flash cyber</b><span>${esc(fl.theme)} · 2 min</span></button>` : ""}
+      ${moreFlash ? `<button type="button" data-go="flash"><b>Encore un flash cyber</b><span>${esc(fl.theme)} · 5 min</span></button>` : ""}
       <button type="button" data-go="pratique" ${practicePool ? "" : "disabled"}><b>Plus de pratique</b><span>${practicePool ? "Un exercice de code au hasard parmi tes leçons" : "Disponible après ta première leçon"}</span></button>
       <button type="button" data-go="revisions"><b>Réviser plus</b><span>Des cartes en avance sur le programme</span></button>
       ${proj && !isSunday ? `<button type="button" data-go="projet-${proj.id}"><b>Projet</b><span>${esc(proj.title)} · ${proj.min} min</span></button>` : ""}
@@ -395,36 +395,70 @@ function viewToday() {
   $$("[data-go]", main).forEach(b => b.addEventListener("click", () => go(b.dataset.go)));
 }
 
-/* ================= flash cyber ================= */
+/* ================= flash cyber : questions d'abord, leçon ensuite ================= */
 let FL = null;
+function shuffled(n) { const a = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function viewFlash() {
   const t = today(), d = peekDay(t);
   if (!FL) {
-    const f = nextFlash() || (d.flash && FLASH.find(x => x.id === d.flash));
-    FL = f ? { id: f.id, shown: false, done: !!S.cyber.flashes[f.id] } : null;
+    const f = nextFlash();
+    FL = f ? { id: f.id, i: 0, picks: [], open: false, order: f.qs.map(x => shuffled(x.o.length)), fin: false } : null;
   }
-  if (!FL) { main.innerHTML = `<a class="back" href="#aujourdhui">${ICON.left} Aujourd'hui</a><div class="empty"><h1>Tous les flashs sont lus</h1><p>Claude en ajoutera au prochain point. Tu peux les relire dans les Fiches.</p></div>`; return; }
-  const f = FLASH.find(x => x.id === FL.id), idx = FLASH.indexOf(f) + 1, nxt = nextFlash();
-  main.innerHTML = `<a class="back" href="#aujourdhui">${ICON.left} Aujourd'hui</a>
-    <div class="row" style="justify-content:space-between"><div><p class="label">Flash cyber · ${idx} / ${FLASH.length}</p><h1>${esc(f.theme)}</h1></div>${chip("cyber")}</div>
-    <ul class="facts s-cyber">${f.items.map(it => `<li><b>${esc(it.t)}</b><span>${esc(it.d)}</span></li>`).join("")}</ul>
-    <div class="flash s-cyber">
-      <p class="label">Teste-toi</p>
-      <p class="front">${esc(f.q)}</p>
-      ${FL.shown ? `<div class="backside">${esc(f.a)}</div><div class="explain"><p>${esc(f.why)}</p></div>
-        ${FL.done ? `<p class="small muted">${d.flash === f.id ? "Flash du jour lu. Sa question revient demain dans tes révisions." : "Flash lu. Sa question revient demain dans tes révisions."}</p>
-          <div class="row"><a class="btn" href="#aujourdhui">Retour à la mission</a>${nxt ? `<button type="button" class="btn ghost" id="fl-next">Encore un flash</button>` : ""}</div>`
-        : `<div><button type="button" class="btn" id="fl-ok">C'est noté</button></div>`}`
-      : `<p class="small muted">Réponds dans ta tête, puis vérifie.</p><div><button type="button" class="btn" id="fl-show">Voir la réponse</button></div>`}
+  if (!FL) { main.innerHTML = `<a class="back" href="#aujourdhui">${ICON.left} Aujourd'hui</a><div class="empty"><h1>Tous les flashs sont faits</h1><p>Claude en ajoutera au prochain point. Tu peux relire leurs leçons dans les Fiches.</p></div>`; return; }
+  const f = FLASH.find(x => x.id === FL.id), idx = FLASH.indexOf(f) + 1, nQ = f.qs.length;
+  const head = `<a class="back" href="#aujourdhui">${ICON.left} Aujourd'hui</a>
+    <div class="row" style="justify-content:space-between"><div><p class="label">Flash cyber · ${idx} / ${FLASH.length}</p><h1>${esc(f.theme)}</h1></div>${chip("cyber")}</div>`;
+
+  if (FL.fin) {
+    const ok = FL.picks.filter(p => p === 0).length, nxt = nextFlash();
+    main.innerHTML = head + `<div class="card result s-cyber"><p class="label">Flash terminé</p><span class="score">${ok}/${nQ}</span>
+      <p>${ok === nQ ? "Sans faute." : ok ? "Bien. Relis les leçons des questions ratées dans les Fiches si besoin." : "C'était nouveau pour toi : c'est exactement à ça que servent les flashs."}</p>
+      <p class="small muted">La carte de ce flash revient demain dans tes révisions.</p>
+      <div class="row" style="justify-content:center"><a class="btn" href="#aujourdhui">Retour à la mission</a>${nxt ? `<button type="button" class="btn ghost" id="fl-next">Encore un flash</button>` : ""}</div></div>
+      <ul class="recap">${f.qs.map((x, k) => `<li class="${FL.picks[k] === 0 ? "ok" : "ko"}"><span>${FL.picks[k] === 0 ? ICON.check : ICON.cross}</span><span><b>${esc(x.q)}</b><br>${esc(x.o[0])}</span></li>`).join("")}</ul>`;
+    const nx = $("#fl-next"); if (nx) nx.addEventListener("click", () => { FL = null; viewFlash(); window.scrollTo(0, 0); });
+    return;
+  }
+
+  const k = FL.i, x = f.qs[k], answered = FL.picks[k] !== undefined, pick = FL.picks[k];
+  const prog = f.qs.map((_, j) => `<i class="${FL.picks[j] === 0 ? "ok" : FL.picks[j] !== undefined ? "ko" : j === k ? "cur" : ""}"></i>`).join("");
+  const opts = FL.order[k].map(o => {
+    let cls = "opt";
+    if (answered) { if (o === 0) cls += " ok"; else if (o === pick) cls += " ko"; }
+    return `<button type="button" class="${cls}" data-o="${o}" ${answered ? "disabled" : ""}>${esc(x.o[o])}</button>`;
+  }).join("");
+  const verdict = !answered ? "" : pick === 0 ? `<div class="fb ok"><b>Correct.</b><span>Bonne réponse : ${esc(x.o[0])}</span></div>`
+    : pick === -1 ? `<div class="fb ko"><b>Voici la réponse.</b><span>${esc(x.o[0])}</span></div>`
+    : `<div class="fb ko"><b>Pas tout à fait.</b><span>Bonne réponse : ${esc(x.o[0])}</span></div>`;
+  const showLesson = answered && (pick !== 0 || FL.open);
+  const lesson = !answered ? "" : showLesson
+    ? `<div class="minicourse s-cyber"><p class="label">La leçon</p>${x.lesson.map(p => `<p>${esc(p)}</p>`).join("")}<p class="label">Exemple</p><p>${esc(x.ex)}</p></div>`
+    : `<div><button type="button" class="btn ghost small" id="fl-open">Voir la leçon</button></div>`;
+  main.innerHTML = head + `<div class="exbox s-cyber">
+      <div class="prog" aria-label="Question ${k + 1} sur ${nQ}">${prog}</div>
+      <p class="label">Question ${k + 1} sur ${nQ} · réfléchis avant de répondre</p>
+      <p class="q">${esc(x.q)}</p>
+      <div class="opts">${opts}</div>
+      ${answered ? "" : `<div><button type="button" class="btn ghost small" id="fl-idk">Je ne sais pas</button></div>`}
+      ${verdict}${lesson}
+      ${answered ? `<div><button type="button" class="btn" id="fl-go">${k + 1 < nQ ? "Question suivante" : "Terminer le flash"}</button></div>` : ""}
     </div>`;
-  const sh = $("#fl-show"); if (sh) sh.addEventListener("click", () => { FL.shown = true; viewFlash(); });
-  const ok = $("#fl-ok"); if (ok) ok.addEventListener("click", () => {
-    S.cyber.flashes[f.id] = t;
-    const dd = day(); if (!dd.flash) dd.flash = f.id;
-    if (!S.cards["cy:" + f.id]) S.cards["cy:" + f.id] = { box: 0, due: addDays(t, 1) };
-    FL.done = true; addXP(5); viewFlash();
-  });
-  const nx = $("#fl-next"); if (nx) nx.addEventListener("click", () => { FL = null; viewFlash(); window.scrollTo(0, 0); });
+  const answer = o => { FL.picks[k] = o; FL.open = false; viewFlash(); };
+  $$(".opt", main).forEach(b => b.addEventListener("click", () => answer(+b.dataset.o)));
+  const idk = $("#fl-idk"); if (idk) idk.addEventListener("click", () => answer(-1));
+  const op = $("#fl-open"); if (op) op.addEventListener("click", () => { FL.open = true; viewFlash(); });
+  const gb = $("#fl-go");
+  if (gb) {
+    gb.focus({ preventScroll: true });
+    gb.addEventListener("click", () => {
+      if (k + 1 < nQ) { FL.i++; FL.open = false; viewFlash(); window.scrollTo(0, 0); return; }
+      const ok = FL.picks.filter(p => p === 0).length;
+      S.cyber.flashes[f.id] = t;
+      const dd = day(); if (!dd.flash) dd.flash = f.id;
+      if (!S.cards["cy:" + f.id]) S.cards["cy:" + f.id] = { box: 0, due: addDays(t, 1) };
+      FL.fin = true; addXP(5 + ok * 2); viewFlash(); window.scrollTo(0, 0);
+    });
+  }
 }
 
 /* ================= cyber : TryHackMe et journal ================= */
@@ -565,7 +599,7 @@ function explainFor(id) {
   const E = (CH.explain || {})[id];
   if (E) return E;
   const c = CARD[id], f = c && c.flash && FLASH.find(x => x.id === c.flash);
-  return f ? { exp: f.why, ex: [], more: f.items.map(i => `<strong>${esc(i.t)}</strong> : ${esc(i.d)}`) } : null;
+  return f ? { exp: f.why, ex: [], more: f.qs.map(x => `<strong>${esc(x.q)}</strong><br>${esc(x.o[0])}. ${esc(x.lesson[0])}`) } : null;
 }
 function nextCard() {
   RV.i++; RV.shown = false; RV.graded = null; RV.more = false;
@@ -890,7 +924,7 @@ function viewNotes() {
         const fr = FLASH.filter(f => S.cyber.flashes[f.id]);
         if (!fr.length) return "";
         return `<details class="fold s-cyber"><summary><span>${chip("cyber")} Culture cyber</span>${ICON.chev}</summary><div class="fold-body">
-          ${fr.map(f => `<div class="stack" style="gap:8px"><h3>${esc(f.theme)}</h3><div class="qa">${f.items.map(i => `<div><b>${esc(i.t)}</b><span>${esc(i.d)}</span></div>`).join("")}</div></div>`).join("")}
+          ${fr.map(f => `<div class="stack" style="gap:8px"><h3>${esc(f.theme)}</h3><div class="qa">${f.qs.map(x => `<div><b>${esc(x.q)}</b><span>${esc(x.o[0])}</span><p class="small">${esc(x.lesson.join(" "))}</p></div>`).join("")}</div></div>`).join("")}
         </div></details>`;
       }
       const seed = CH.seedCards.filter(c => c.s === s.id);
